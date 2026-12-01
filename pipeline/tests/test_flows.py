@@ -704,3 +704,222 @@ class M4SearchAlertBulkTests(TestCase):
         self.assertContains(resp, "Rejected Candidate")
         self.assertContains(resp, "Succeeded:</strong> 1")
         self.assertContains(resp, "Refused:</strong> 1")
+
+
+class M5DashboardTests(TestCase):
+    def test_dashboard_numbers_and_weekly_counts_with_fixed_data(self):
+        # Fixed reference time: Wednesday 2026-04-15 12:00 UTC (ISO week starts Mon 2026-04-13).
+        now = datetime(2026, 4, 15, 12, 0, tzinfo=dt_timezone.utc)
+        recruiter = User.objects.create_user(
+            username="recruiter@example.com",
+            email="recruiter@example.com",
+            password="password123",
+            role=User.Role.RECRUITER,
+        )
+        interviewer1 = User.objects.create_user(
+            username="int1@example.com",
+            email="int1@example.com",
+            password="password123",
+            role=User.Role.INTERVIEWER,
+        )
+        interviewer2 = User.objects.create_user(
+            username="int2@example.com",
+            email="int2@example.com",
+            password="password123",
+            role=User.Role.INTERVIEWER,
+        )
+
+        open_eng = JobOpening.objects.create(
+            title="Backend Engineer",
+            department="Engineering",
+            status=JobOpening.Status.OPEN,
+            created_by=recruiter,
+            created_at=now - timedelta(days=90),
+            updated_at=now - timedelta(days=90),
+        )
+        open_design = JobOpening.objects.create(
+            title="Product Designer",
+            department="Design",
+            status=JobOpening.Status.OPEN,
+            created_by=recruiter,
+            created_at=now - timedelta(days=90),
+            updated_at=now - timedelta(days=90),
+        )
+        closed_ops = JobOpening.objects.create(
+            title="Operations Lead",
+            department="Operations",
+            status=JobOpening.Status.CLOSED,
+            created_by=recruiter,
+            created_at=now - timedelta(days=90),
+            updated_at=now - timedelta(days=90),
+        )
+        archived_role = JobOpening.objects.create(
+            title="Legacy Role",
+            department="Legacy",
+            status=JobOpening.Status.OPEN,
+            created_by=recruiter,
+            created_at=now - timedelta(days=90),
+            updated_at=now - timedelta(days=90),
+        )
+
+        # App 1: active in interview with TWO assignments scheduled this week (must count once).
+        app1 = services.create_application(
+            opening=open_eng,
+            actor=recruiter,
+            data={"candidate_name": "Alice", "email": "alice@example.com"},
+            now=datetime(2026, 4, 14, 10, 0, tzinfo=dt_timezone.utc),  # Week of 2026-04-13
+        )
+        services.transition(
+            app1.pk, "move", recruiter, "applied", "screening",
+            now=datetime(2026, 4, 14, 11, 0, tzinfo=dt_timezone.utc),
+        )
+        services.transition(
+            app1.pk, "move", recruiter, "screening", "interview",
+            now=datetime(2026, 4, 14, 12, 0, tzinfo=dt_timezone.utc),
+        )
+        app1.refresh_from_db()
+        services.assign_interviewer(
+            app1,
+            interviewer1,
+            recruiter,
+            scheduled_at=datetime(2026, 4, 13, 0, 0, tzinfo=dt_timezone.utc),  # Monday 00:00 (inside)
+            now=datetime(2026, 4, 14, 13, 0, tzinfo=dt_timezone.utc),
+        )
+        services.assign_interviewer(
+            app1,
+            interviewer2,
+            recruiter,
+            scheduled_at=datetime(2026, 4, 19, 23, 59, tzinfo=dt_timezone.utc),  # Sunday 23:59 (inside)
+            now=datetime(2026, 4, 14, 14, 0, tzinfo=dt_timezone.utc),
+        )
+
+        # App 2: active in applied on closed (non-archived) opening, scheduled NEXT Monday 00:00 (outside).
+        app2 = services.create_application(
+            opening=closed_ops,
+            actor=recruiter,
+            data={"candidate_name": "Bob", "email": "bob@example.com"},
+            now=datetime(2026, 4, 7, 9, 0, tzinfo=dt_timezone.utc),  # Week of 2026-04-06
+        )
+        services.assign_interviewer(
+            app2,
+            interviewer1,
+            recruiter,
+            scheduled_at=datetime(2026, 4, 20, 0, 0, tzinfo=dt_timezone.utc),  # Next Monday 00:00 (outside)
+            now=datetime(2026, 4, 8, 9, 0, tzinfo=dt_timezone.utc),
+        )
+
+        # App 3: hired THIS month (2026-04-05).
+        app3 = services.create_application(
+            opening=open_eng,
+            actor=recruiter,
+            data={"candidate_name": "Carol", "email": "carol@example.com"},
+            now=datetime(2026, 3, 25, 9, 0, tzinfo=dt_timezone.utc),  # Week of 2026-03-23
+        )
+        for idx, (from_s, to_s) in enumerate(
+            [("applied", "screening"), ("screening", "interview"), ("interview", "offer")],
+            start=1,
+        ):
+            services.transition(
+                app3.pk, "move", recruiter, from_s, to_s,
+                now=datetime(2026, 3, 25 + idx, 9, 0, tzinfo=dt_timezone.utc),
+            )
+        services.transition(
+            app3.pk, "move", recruiter, "offer", "hired",
+            now=datetime(2026, 4, 5, 10, 0, tzinfo=dt_timezone.utc),
+        )
+
+        # App 4: hired LAST month (2026-03-28), even if updated_at were touched later.
+        app4 = services.create_application(
+            opening=open_eng,
+            actor=recruiter,
+            data={"candidate_name": "Dan", "email": "dan@example.com"},
+            now=datetime(2026, 3, 10, 9, 0, tzinfo=dt_timezone.utc),  # Week of 2026-03-09
+        )
+        for idx, (from_s, to_s) in enumerate(
+            [
+                ("applied", "screening"),
+                ("screening", "interview"),
+                ("interview", "offer"),
+                ("offer", "hired"),
+            ],
+            start=1,
+        ):
+            services.transition(
+                app4.pk, "move", recruiter, from_s, to_s,
+                now=datetime(2026, 3, 20 + idx, 9, 0, tzinfo=dt_timezone.utc),
+            )
+        Application.objects.filter(pk=app4.pk).update(updated_at=now)
+
+        # App 5: rejected (with interview scheduled this week — must not count in interviews_this_week).
+        app5 = services.create_application(
+            opening=open_eng,
+            actor=recruiter,
+            data={"candidate_name": "Eve", "email": "eve@example.com"},
+            now=datetime(2026, 4, 15, 8, 0, tzinfo=dt_timezone.utc),  # Week of 2026-04-13
+        )
+        services.assign_interviewer(
+            app5,
+            interviewer1,
+            recruiter,
+            scheduled_at=datetime(2026, 4, 16, 10, 0, tzinfo=dt_timezone.utc),
+            now=datetime(2026, 4, 15, 8, 30, tzinfo=dt_timezone.utc),
+        )
+        services.transition(
+            app5.pk, "reject", recruiter, "applied",
+            now=datetime(2026, 4, 15, 9, 0, tzinfo=dt_timezone.utc),
+        )
+
+        # App 6: on archived opening (must not count in active_applications or interviews_this_week).
+        app6 = services.create_application(
+            opening=archived_role,
+            actor=recruiter,
+            data={"candidate_name": "Frank", "email": "frank@example.com"},
+            now=datetime(2026, 1, 20, 9, 0, tzinfo=dt_timezone.utc),  # Week of 2026-01-19
+        )
+        services.assign_interviewer(
+            app6,
+            interviewer1,
+            recruiter,
+            scheduled_at=datetime(2026, 4, 16, 11, 0, tzinfo=dt_timezone.utc),
+            now=now - timedelta(days=40),
+        )
+        archived_role.archived_at = now - timedelta(days=30)
+        archived_role.updated_at = now - timedelta(days=30)
+        archived_role.save(update_fields=["archived_at", "updated_at"])
+
+        numbers = selectors.dashboard_numbers(now=now)
+        self.assertEqual(numbers["open_positions"], 2)
+        self.assertEqual(numbers["active_applications"], 2)
+        self.assertEqual(numbers["interviews_this_week"], 1)
+        self.assertEqual(numbers["hires_this_month"], 1)
+        self.assertEqual(
+            numbers["by_opening"],
+            [
+                {"id": open_eng.pk, "title": "Backend Engineer", "count": 1},
+                {"id": closed_ops.pk, "title": "Operations Lead", "count": 1},
+                {"id": open_design.pk, "title": "Product Designer", "count": 0},
+            ],
+        )
+        self.assertEqual(
+            numbers["by_stage"],
+            {
+                "applied": 1,
+                "screening": 0,
+                "interview": 1,
+                "offer": 0,
+                "hired": 2,
+                "rejected": 1,
+            },
+        )
+
+        weekly = selectors.weekly_counts(now=now)
+        self.assertEqual(len(weekly), 13)
+        self.assertEqual(weekly[0][0].isoformat(), "2026-01-19")
+        self.assertEqual(weekly[-1][0].isoformat(), "2026-04-13")
+        weekly_map = {week_start.isoformat(): count for week_start, count in weekly}
+        self.assertEqual(weekly_map["2026-01-19"], 1)
+        self.assertEqual(weekly_map["2026-01-26"], 0)  # Zero-count week included.
+        self.assertEqual(weekly_map["2026-03-09"], 1)
+        self.assertEqual(weekly_map["2026-03-23"], 1)
+        self.assertEqual(weekly_map["2026-04-06"], 1)
+        self.assertEqual(weekly_map["2026-04-13"], 2)
