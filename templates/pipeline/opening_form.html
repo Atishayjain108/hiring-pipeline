@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if opening %}Edit {{ opening.title }}{% else %}New Job Opening{% endif %} - Hiring Pipeline
+{% endblock %}
+
+{% block content %}
+<h1>{% if opening %}Edit Job Opening{% else %}New Job Opening{% endif %}</h1>
+
+{% if blocked_reason %}
+    <p class="notice error">{{ blocked_reason }}</p>
+    <p><a href="{% url 'opening_detail' opening.pk %}">Back to opening</a></p>
+{% else %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+            <button type="submit">Save</button>
+            {% if opening %}
+                <a href="{% url 'opening_detail' opening.pk %}">Cancel</a>
+            {% else %}
+                <a href="{% url 'opening_list' %}">Cancel</a>
+            {% endif %}
+        </div>
+    </form>
+{% endif %}
+{% endblock %}

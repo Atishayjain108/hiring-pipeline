@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{{ application.candidate_name }} - Hiring Pipeline{% endblock %}
+
+{% block content %}
+<h1>{{ application.candidate_name }}</h1>
+
+<p>
+    <strong>Opening:</strong>
+    {% if user.role == "recruiter" %}
+        <a href="{% url 'opening_detail' application.job_opening.pk %}">{{ application.job_opening.title }}</a>
+    {% else %}
+        {{ application.job_opening.title }}
+    {% endif %}
+    <br>
+    <strong>Email:</strong> {{ application.email }}<br>
+    <strong>Source:</strong> {{ application.get_source_display }}<br>
+    <strong>Stage:</strong> {{ application.get_stage_display }}<br>
+    <strong>Stage entered:</strong> {{ application.stage_entered_at|date:"Y-m-d H:i" }}<br>
+    <strong>Created:</strong> {{ application.created_at|date:"Y-m-d H:i" }}<br>
+    <strong>Updated:</strong> {{ application.updated_at|date:"Y-m-d H:i" }}
+</p>
+
+{% if application.notes %}
+    <h2>Notes</h2>
+    <p>{{ application.notes|linebreaksbr }}</p>
+{% endif %}
+
+{% if user.role == "recruiter" %}
+    {% if application.job_opening.archived_at %}
+        <p class="notice">This opening is archived and read-only.</p>
+    {% else %}
+        <div class="actions">
+            <a href="{% url 'application_edit' application.pk %}">Edit application</a>
+        </div>
+    {% endif %}
+{% endif %}
+
+<h2>Timeline</h2>
+<p>Application timeline will appear here.</p>
+{% endblock %}

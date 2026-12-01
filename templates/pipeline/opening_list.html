@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Job Openings - Hiring Pipeline{% endblock %}
+
+{% block content %}
+<h1>Job Openings</h1>
+
+<div class="actions">
+    <a href="{% url 'opening_create' %}">New Opening</a>
+    {% if show_archived %}
+        <a href="{% url 'opening_list' %}">Hide archived</a>
+    {% else %}
+        <a href="{% url 'opening_list' %}?show_archived=1">Show archived</a>
+    {% endif %}
+</div>
+
+{% if openings %}
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Archived</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for opening in openings %}
+                <tr>
+                    <td><a href="{% url 'opening_detail' opening.pk %}">{{ opening.title }}</a></td>
+                    <td>{{ opening.department|default:"-" }}</td>
+                    <td>{{ opening.get_status_display }}</td>
+                    <td>{% if opening.archived_at %}Yes ({{ opening.archived_at|date:"Y-m-d" }}){% else %}No{% endif %}</td>
+                    <td>{{ opening.created_at|date:"Y-m-d" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No job openings found.</p>
+{% endif %}
+{% endblock %}
