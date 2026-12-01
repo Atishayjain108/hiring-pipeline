@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Hiring Pipeline{% endblock %}</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 1rem;
+            color: #1f2937;
+        }
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #d1d5db;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.5rem;
+            gap: 1rem;
+        }
+        nav .nav-links,
+        nav .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        nav form {
+            display: inline;
+            margin: 0;
+        }
+        .messages {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 1rem 0;
+        }
+        .messages li,
+        .notice {
+            padding: 0.65rem 0.9rem;
+            border: 1px solid #d1d5db;
+            background: #f9fafb;
+            margin-bottom: 0.5rem;
+        }
+        .messages li.error,
+        .notice.error {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #991b1b;
+        }
+        .messages li.success {
+            border-color: #86efac;
+            background: #f0fdf4;
+            color: #166534;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            margin: 1rem 0;
+        }
+        .actions form {
+            display: inline;
+            margin: 0;
+        }
+        .errorlist {
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-links">
+            <strong>Hiring Pipeline</strong>
+            {% if user.is_authenticated %}
+                {% if user.role == "recruiter" %}
+                    <a href="{% url 'opening_list' %}">Openings</a>
+                    <a href="{% url 'opening_create' %}">New Opening</a>
+                {% else %}
+                    <span>Interviewer View</span>
+                {% endif %}
+            {% endif %}
+        </div>
+        <div class="nav-user">
+            {% if user.is_authenticated %}
+                <span>{{ user.username }} ({{ user.get_role_display }})</span>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Log in</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
