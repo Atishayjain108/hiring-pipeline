@@ -322,3 +322,385 @@ class PipelineFlowTests(TestCase):
         self.assertEqual(feedback_resp.status_code, 200)
         self.assertContains(feedback_resp, "Clear thinker and solid fundamentals.")
         self.assertContains(feedback_resp, "Yes")
+
+
+from django.test.utils import CaptureQueriesContext
+from pipeline import selectors
+from pipeline.models import AlertDismissal
+
+
+class M4SearchAlertBulkTests(TestCase):
+    def setUp(self):
+        self.t0 = datetime(2026, 2, 1, 9, 0, tzinfo=dt_timezone.utc)
+        self.recruiter = User.objects.create_user(
+            username="recruiter@example.com",
+            email="recruiter@example.com",
+            password="password123",
+            role=User.Role.RECRUITER,
+        )
+        self.interviewer = User.objects.create_user(
+            username="interviewer@example.com",
+            email="interviewer@example.com",
+            password="password123",
+            role=User.Role.INTERVIEWER,
+        )
+        self.opening_eng = JobOpening.objects.create(
+            title="Backend Engineer",
+            department="Engineering",
+            created_by=self.recruiter,
+            created_at=self.t0,
+            updated_at=self.t0,
+        )
+        self.opening_design = JobOpening.objects.create(
+            title="Product Designer",
+            department="Design",
+            created_by=self.recruiter,
+            created_at=self.t0,
+            updated_at=self.t0,
+        )
+        self.opening_archived = JobOpening.objects.create(
+            title="Legacy Role",
+            department="Operations",
+            archived_at=self.t0,
+            created_by=self.recruiter,
+            created_at=self.t0,
+            updated_at=self.t0,
+        )
+
+    def _make_app(self, opening, name, email, source="other", offset_hours=0):
+        return services.create_application(
+            opening=opening,
+            actor=self.recruiter,
+            data={"candidate_name": name, "email": email, "source": source},
+            now=self.t0 + timedelta(hours=offset_hours),
+        )
+
+    def _advance_to(self, app, target_stage, start_hour=1):
+        order = ["applied", "screening", "interview", "offer", "hired"]
+        current = app.stage
+        hour = start_hour
+        while current != target_stage:
+            next_stage = order[order.index(current) + 1]
+            res = services.transition(
+                application_id=app.pk,
+                action="move",
+                actor=self.recruiter,
+                expected_stage=current,
+                target=next_stage,
+                now=self.t0 + timedelta(hours=hour),
+            )
+            self.assertTrue(res.ok)
+            current = next_stage
+            hour += 1
+        app.refresh_from_db()
+        return app
+
+    def test_search_filters_stage_sort_pagination_visibility_and_query_count(self):
+        app_applied = self._make_app(
+            self.opening_eng, "Alice Smith", "alice@example.com", source="referral", offset_hours=1
+        )
+        app_screening = self._make_app(
+            self.opening_eng, "Bob Jones", "bob@test.org", source="linkedin", offset_hours=2
+        )
+        self._advance_to(app_screening, "screening", start_hour=10)
+
+        app_interview = self._make_app(
+            self.opening_design, "Carol Lee", "carol@example.com", source="agency", offset_hours=3
+        )
+        self._advance_to(app_interview, "interview", start_hour=20)
+
+        app_offer = self._make_app(
+            self.opening_design, "Dan Brown", "dan@example.com", source="careers_page", offset_hours=4
+        )
+        self._advance_to(app_offer, "offer", start_hour=30)
+
+        app_hired = self._make_app(
+            self.opening_eng, "Eve Adams", "eve@example.com", source="other", offset_hours=5
+        )
+        self._advance_to(app_hired, "hired", start_hour=40)
+
+        app_rejected = self._make_app(
+            self.opening_eng, "Frank Zane", "frank@example.com", source="referral", offset_hours=6
+        )
+        services.transition(
+            application_id=app_rejected.pk,
+            action="reject",
+            actor=self.recruiter,
+            expected_stage="applied",
+            now=self.t0 + timedelta(hours=50),
+        )
+        app_rejected.refresh_from_db()
+
+        app_archived = self._make_app(
+            self.opening_archived, "Grace Hopper", "grace@example.com", source="referral", offset_hours=7
+        )
+
+        # Default excludes archived openings.
+        page, total = selectors.search_applications(self.recruiter, {})
+        self.assertEqual(total, 6)
+        self.assertNotIn(app_archived, list(page))
+
+        # include_archived=1 includes archived openings.
+        page, total = selectors.search_applications(self.recruiter, {"include_archived": "1"})
+        self.assertEqual(total, 7)
+        self.assertIn(app_archived, list(page))
+
+        # q searches candidate_name or email case-insensitively.
+        page, total = selectors.search_applications(self.recruiter, {"q": "ALICE"})
+        self.assertEqual(total, 1)
+        self.assertEqual(list(page), [app_applied])
+
+        page, total = selectors.search_applications(self.recruiter, {"q": "BOB@TEST"})
+        self.assertEqual(total, 1)
+        self.assertEqual(list(page), [app_screening])
+
+        # opening, stage, and source filters.
+        page, total = selectors.search_applications(
+            self.recruiter, {"opening": str(self.opening_design.pk)}
+        )
+        self.assertEqual(total, 2)
+        self.assertEqual({a.pk for a in page}, {app_interview.pk, app_offer.pk})
+
+        page, total = selectors.search_applications(self.recruiter, {"stage": "offer"})
+        self.assertEqual(total, 1)
+        self.assertEqual(list(page), [app_offer])
+
+        page, total = selectors.search_applications(self.recruiter, {"source": "referral"})
+        self.assertEqual(total, 2)
+        self.assertEqual({a.pk for a in page}, {app_applied.pk, app_rejected.pk})
+
+        # Stage sort follows pipeline order: applied, screening, interview, offer, hired, rejected.
+        page, total = selectors.search_applications(
+            self.recruiter, {"sort": "stage", "direction": "asc"}
+        )
+        self.assertEqual(total, 6)
+        self.assertEqual(
+            [a.stage for a in page],
+            ["applied", "screening", "interview", "offer", "hired", "rejected"],
+        )
+
+        # Unknown sort falls back to newest applied first.
+        page, _ = selectors.search_applications(
+            self.recruiter, {"sort": "nonexistent", "direction": "asc"}
+        )
+        self.assertEqual(list(page)[0].pk, app_rejected.pk)
+
+        # Interviewer sees only assigned applications.
+        services.assign_interviewer(
+            application=app_interview,
+            interviewer=self.interviewer,
+            assigned_by=self.recruiter,
+            now=self.t0 + timedelta(hours=60),
+        )
+        page, total = selectors.search_applications(self.interviewer, {})
+        self.assertEqual(total, 1)
+        self.assertEqual(list(page), [app_interview])
+
+        # Add enough extra rows to span two default pages (25 per page) and verify no overlap and < 10 queries.
+        for i in range(21):
+            self._make_app(
+                self.opening_eng,
+                f"Candidate {i:02d}",
+                f"cand{i:02d}@example.com",
+                offset_hours=100 + i,
+            )
+
+        page1, total = selectors.search_applications(self.recruiter, {"page": "1"})
+        page2, total2 = selectors.search_applications(self.recruiter, {"page": "2"})
+        self.assertEqual(total, 27)
+        self.assertEqual(total2, 27)
+        self.assertEqual(len(page1), 25)
+        self.assertEqual(len(page2), 2)
+        ids_page1 = {a.pk for a in page1}
+        ids_page2 = {a.pk for a in page2}
+        self.assertTrue(ids_page1.isdisjoint(ids_page2))
+
+        self.client.force_login(self.recruiter)
+        with CaptureQueriesContext(connection) as ctx:
+            resp = self.client.get(reverse("application_list"), {"page": "1", "sort": "stage"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertLess(len(ctx), 10)
+        self.assertContains(resp, "page=2")
+        self.assertContains(resp, "sort=stage")
+        self.assertContains(resp, f'name="expected_stage_{app_applied.pk}"')
+
+    def test_stalled_alerts_boundaries_dismissal_and_reappearance_on_next_stage(self):
+        active_app = self._make_app(self.opening_eng, "Stalled One", "stalled@example.com")
+        hired_app = self._make_app(self.opening_eng, "Hired One", "hired@example.com")
+        self._advance_to(hired_app, "hired", start_hour=1)
+        rejected_app = self._make_app(self.opening_eng, "Rejected One", "rejected@example.com")
+        services.transition(
+            application_id=rejected_app.pk,
+            action="reject",
+            actor=self.recruiter,
+            expected_stage="applied",
+            now=self.t0 + timedelta(hours=1),
+        )
+        archived_app = self._make_app(
+            self.opening_archived, "Archived One", "archived@example.com"
+        )
+
+        # Exactly 10 days is NOT stalled.
+        at_ten_days = self.t0 + timedelta(days=10)
+        self.assertEqual(list(selectors.stalled_applications(now=at_ten_days)), [])
+
+        # 10 days plus one second IS stalled (and hired/rejected/archived never appear).
+        stalled_at = self.t0 + timedelta(days=10, seconds=1)
+        self.assertEqual(
+            list(selectors.stalled_applications(now=stalled_at)),
+            [active_app],
+        )
+
+        # Even 30 days later, hired/rejected/archived still never appear.
+        far_future = self.t0 + timedelta(days=30)
+        self.assertEqual(
+            list(selectors.stalled_applications(now=far_future)),
+            [active_app],
+        )
+
+        # Dismissing removes the alert without writing to the timeline and is idempotent.
+        events_before = active_app.events.count()
+        services.dismiss_alert(active_app, self.recruiter, now=stalled_at)
+        services.dismiss_alert(active_app, self.recruiter, now=stalled_at + timedelta(minutes=5))
+        self.assertEqual(AlertDismissal.objects.filter(application=active_app).count(), 1)
+        self.assertEqual(active_app.events.count(), events_before)
+        self.assertEqual(list(selectors.stalled_applications(now=stalled_at)), [])
+
+        # After moving to the next stage, 10 days is not stalled, and 10 days + 1 second returns.
+        t_move = stalled_at + timedelta(hours=1)
+        move_res = services.transition(
+            application_id=active_app.pk,
+            action="move",
+            actor=self.recruiter,
+            expected_stage="applied",
+            target="screening",
+            now=t_move,
+        )
+        self.assertTrue(move_res.ok)
+        active_app.refresh_from_db()
+
+        self.assertEqual(
+            list(selectors.stalled_applications(now=t_move + timedelta(days=10))),
+            [],
+        )
+        self.assertEqual(
+            list(selectors.stalled_applications(now=t_move + timedelta(days=10, seconds=1))),
+            [active_app],
+        )
+
+        # Verify alerts views and badge permissions.
+        self.client.force_login(self.interviewer)
+        self.assertEqual(self.client.get(reverse("alerts")).status_code, 403)
+        self.assertEqual(
+            self.client.post(reverse("alert_dismiss", args=[active_app.pk])).status_code,
+            403,
+        )
+
+        self.client.force_login(self.recruiter)
+        alerts_resp = self.client.get(reverse("alerts"))
+        self.assertEqual(alerts_resp.status_code, 200)
+        self.assertContains(alerts_resp, "Stalled One")
+        dismiss_resp = self.client.post(
+            reverse("alert_dismiss", args=[active_app.pk]),
+            follow=True,
+        )
+        self.assertEqual(dismiss_resp.status_code, 200)
+        self.assertNotContains(dismiss_resp, "Stalled One</a>")
+
+    def test_bulk_apply_mixed_outcomes_and_role_enforcement(self):
+        eligible = self._make_app(self.opening_eng, "Eligible Candidate", "eligible@example.com")
+        hired = self._make_app(self.opening_eng, "Hired Candidate", "hired@example.com")
+        self._advance_to(hired, "hired", start_hour=1)
+
+        rejected = self._make_app(self.opening_eng, "Rejected Candidate", "rejected@example.com")
+        services.transition(
+            application_id=rejected.pk,
+            action="reject",
+            actor=self.recruiter,
+            expected_stage="applied",
+            now=self.t0 + timedelta(hours=1),
+        )
+        rejected.refresh_from_db()
+
+        stale = self._make_app(self.opening_eng, "Stale Candidate", "stale@example.com")
+        self._advance_to(stale, "screening", start_hour=1)
+
+        unknown_id = 999999
+        hired_events = hired.events.count()
+        rejected_events = rejected.events.count()
+        stale_events = stale.events.count()
+
+        t_bulk = self.t0 + timedelta(days=1)
+        results = services.bulk_apply(
+            items=[
+                (eligible.pk, "applied"),
+                (hired.pk, "hired"),
+                (rejected.pk, "rejected"),
+                (stale.pk, "applied"),
+                (unknown_id, "applied"),
+                (eligible.pk, "applied"),  # Duplicate id should be dropped.
+            ],
+            action="move",
+            actor=self.recruiter,
+            now=t_bulk,
+        )
+
+        self.assertEqual(len(results), 5)
+        self.assertTrue(results[0].ok)
+        self.assertEqual(results[0].from_stage, "applied")
+        self.assertEqual(results[0].to_stage, "screening")
+
+        self.assertFalse(results[1].ok)
+        self.assertEqual(results[1].code, "terminal_stage")
+
+        self.assertFalse(results[2].ok)
+        self.assertEqual(results[2].code, "application_rejected")
+
+        self.assertFalse(results[3].ok)
+        self.assertEqual(results[3].code, "stale")
+
+        self.assertFalse(results[4].ok)
+        self.assertEqual(results[4].code, "not_found")
+
+        # Only the eligible item changed in the database.
+        eligible.refresh_from_db()
+        hired.refresh_from_db()
+        rejected.refresh_from_db()
+        stale.refresh_from_db()
+        self.assertEqual(eligible.stage, "screening")
+        self.assertEqual(eligible.stage_entered_at, t_bulk)
+        self.assertEqual(hired.stage, "hired")
+        self.assertEqual(hired.events.count(), hired_events)
+        self.assertEqual(rejected.stage, "rejected")
+        self.assertEqual(rejected.events.count(), rejected_events)
+        self.assertEqual(stale.stage, "screening")
+        self.assertEqual(stale.events.count(), stale_events)
+
+        # Interviewer posting to bulk_action gets 403.
+        self.client.force_login(self.interviewer)
+        resp_forbidden = self.client.post(
+            reverse("bulk_action"),
+            {
+                "action": "reject",
+                "application_ids": [str(eligible.pk)],
+                f"expected_stage_{eligible.pk}": "screening",
+            },
+        )
+        self.assertEqual(resp_forbidden.status_code, 403)
+
+        # Recruiter posting to bulk_action renders bulk_result.html with counts and rows.
+        self.client.force_login(self.recruiter)
+        resp = self.client.post(
+            reverse("bulk_action"),
+            {
+                "action": "reject",
+                "application_ids": [str(eligible.pk), str(rejected.pk)],
+                f"expected_stage_{eligible.pk}": "screening",
+                f"expected_stage_{rejected.pk}": "rejected",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Eligible Candidate")
+        self.assertContains(resp, "Rejected Candidate")
+        self.assertContains(resp, "Succeeded:</strong> 1")
+        self.assertContains(resp, "Refused:</strong> 1")
