@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk Action Results - Hiring Pipeline{% endblock %}
+
+{% block content %}
+<h1>Bulk Action Results</h1>
+
+<p>
+    <strong>Succeeded:</strong> {{ succeeded_count }} |
+    <strong>Refused:</strong> {{ refused_count }}
+</p>
+
+{% if results %}
+    <table>
+        <thead>
+            <tr>
+                <th>Candidate</th>
+                <th>Outcome</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Message</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in results %}
+                <tr>
+                    <td>
+                        {% if result.code != "not_found" %}
+                            <a href="{% url 'application_detail' result.application_id %}">{{ result.candidate_name }}</a>
+                        {% else %}
+                            Application #{{ result.application_id }}
+                        {% endif %}
+                    </td>
+                    <td>{% if result.ok %}Succeeded{% else %}Refused{% endif %}</td>
+                    <td>{{ result.from_stage|default:"-" }}</td>
+                    <td>{{ result.to_stage|default:"-" }}</td>
+                    <td>{{ result.message }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No applications were selected.</p>
+{% endif %}
+
+<div class="actions">
+    <a href="{% url 'application_list' %}">Back to applications</a>
+</div>
+{% endblock %}

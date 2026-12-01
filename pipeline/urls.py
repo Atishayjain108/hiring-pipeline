@@ -16,6 +16,8 @@ urlpatterns = [
         views.application_create,
         name="application_create",
     ),
+    path("applications/", views.application_list, name="application_list"),
+    path("applications/bulk/", views.bulk_action, name="bulk_action"),
     path("applications/<int:pk>/", views.application_detail, name="application_detail"),
     path(
         "applications/<int:pk>/edit/",
@@ -46,5 +48,11 @@ urlpatterns = [
         "applications/<int:pk>/feedback/",
         views.application_feedback,
         name="application_feedback",
+    ),
+    path("alerts/", views.alerts, name="alerts"),
+    path(
+        "alerts/<int:application_id>/dismiss/",
+        views.alert_dismiss,
+        name="alert_dismiss",
     ),
 ]

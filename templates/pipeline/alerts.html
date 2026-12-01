@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Stalled Alerts - Hiring Pipeline{% endblock %}
+
+{% block content %}
+<h1>Stalled Applications</h1>
+<p>Applications waiting in an active stage for more than {{ stall_days }} days.</p>
+
+{% if applications %}
+    <table>
+        <thead>
+            <tr>
+                <th>Candidate</th>
+                <th>Opening</th>
+                <th>Stage</th>
+                <th>Stage entered</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for application in applications %}
+                <tr>
+                    <td><a href="{% url 'application_detail' application.pk %}">{{ application.candidate_name }}</a></td>
+                    <td><a href="{% url 'opening_detail' application.job_opening.pk %}">{{ application.job_opening.title }}</a></td>
+                    <td>{{ application.get_stage_display }}</td>
+                    <td>{{ application.stage_entered_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <form method="post" action="{% url 'alert_dismiss' application.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Dismiss</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No stalled applications right now.</p>
+{% endif %}
+{% endblock %}

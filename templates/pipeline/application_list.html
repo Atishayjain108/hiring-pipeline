@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Applications - Hiring Pipeline{% endblock %}
+
+{% block content %}
+<h1>Applications</h1>
+
+<form method="get" action="{% url 'application_list' %}" class="filter-form">
+    <label>
+        Search
+        <input type="text" name="q" value="{{ q }}" placeholder="Name or email">
+    </label>
+
+    <label>
+        Opening
+        <select name="opening">
+            <option value="">All openings</option>
+            {% for opening in openings %}
+                <option value="{{ opening.pk }}"{% if opening.pk|stringformat:"s" == selected_opening %} selected{% endif %}>
+                    {{ opening.title }}{% if opening.archived_at %} (archived){% endif %}
+                </option>
+            {% endfor %}
+        </select>
+    </label>
+
+    <label>
+        Stage
+        <select name="stage">
+            <option value="">All stages</option>
+            {% for value, label in stage_choices %}
+                <option value="{{ value }}"{% if value == selected_stage %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </label>
+
+    <label>
+        Source
+        <select name="source">
+            <option value="">All sources</option>
+            {% for value, label in source_choices %}
+                <option value="{{ value }}"{% if value == selected_source %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </label>
+
+    <label>
+        Sort
+        <select name="sort">
+            <option value="applied"{% if current_sort == "applied" %} selected{% endif %}>Applied</option>
+            <option value="stage"{% if current_sort == "stage" %} selected{% endif %}>Stage</option>
+            <option value="updated"{% if current_sort == "updated" %} selected{% endif %}>Updated</option>
+        </select>
+    </label>
+
+    <label>
+        Direction
+        <select name="direction">
+            <option value="desc"{% if current_direction == "desc" %} selected{% endif %}>Descending</option>
+            <option value="asc"{% if current_direction == "asc" %} selected{% endif %}>Ascending</option>
+        </select>
+    </label>
+
+    <label>
+        <span>
+            <input type="checkbox" name="include_archived" value="1"{% if include_archived %} checked{% endif %}>
+            Include archived
+        </span>
+    </label>
+
+    <button type="submit">Apply</button>
+    <a href="{% url 'application_list' %}">Reset</a>
+</form>
+
+<p><strong>Total:</strong> {{ total }} application{{ total|pluralize }}</p>
+
+{% if page.object_list %}
+    <form method="post" action="{% url 'bulk_action' %}">
+        {% csrf_token %}
+        {% if user.role == "recruiter" %}
+            <div class="actions">
+                <button type="submit" name="action" value="move">Advance</button>
+                <button type="submit" name="action" value="reject">Reject</button>
+            </div>
+        {% endif %}
+
+        <table>
+            <thead>
+                <tr>
+                    {% if user.role == "recruiter" %}
+                        <th>Select</th>
+                    {% endif %}
+                    <th>Candidate</th>
+                    <th>Email</th>
+                    <th>Opening</th>
+                    <th>Source</th>
+                    <th>Stage</th>
+                    <th>Applied</th>
+                    <th>Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for application in page %}
+                    <tr>
+                        {% if user.role == "recruiter" %}
+                            <td>
+                                <input type="checkbox" name="application_ids" value="{{ application.pk }}">
+                            </td>
+                        {% endif %}
+                        <td>
+                            <input type="hidden" name="expected_stage_{{ application.pk }}" value="{{ application.stage }}">
+                            <a href="{% url 'application_detail' application.pk %}">{{ application.candidate_name }}</a>
+                        </td>
+                        <td>{{ application.email }}</td>
+                        <td><a href="{% url 'opening_detail' application.job_opening.pk %}">{{ application.job_opening.title }}</a></td>
+                        <td>{{ application.get_source_display }}</td>
+                        <td>{{ application.get_stage_display }}</td>
+                        <td>{{ application.created_at|date:"Y-m-d" }}</td>
+                        <td>{{ application.updated_at|date:"Y-m-d" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </form>
+
+    {% if page.paginator.num_pages > 1 %}
+        <div class="pagination">
+            {% if page.has_previous %}
+                <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>
+            {% endif %}
+            <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}
+                <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% else %}
+    <p>No applications match your filters.</p>
+{% endif %}
+{% endblock %}

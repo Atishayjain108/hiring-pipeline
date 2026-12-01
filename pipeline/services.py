@@ -5,7 +5,12 @@ from django.utils import timezone
 
 from accounts.models import User
 from pipeline import rules
-from pipeline.models import Application, ApplicationEvent, InterviewAssignment
+from pipeline.models import (
+    AlertDismissal,
+    Application,
+    ApplicationEvent,
+    InterviewAssignment,
+)
 
 
 @dataclass
@@ -330,3 +335,59 @@ def add_feedback(application, author, body, recommendation="", now=None):
         code="",
         message="Feedback added.",
     )
+
+
+def bulk_apply(items, action, actor, now=None):
+    if now is None:
+        now = timezone.now()
+
+    if action not in ("move", "reject"):
+        raise ValueError(f"Unknown bulk action: {action}")
+
+    # Deduplicate IDs while preserving caller order and capping the batch at 200 items.
+    seen_ids = set()
+    unique_items = []
+    for application_id, expected_stage in items:
+        if application_id in seen_ids:
+            continue
+        seen_ids.add(application_id)
+        unique_items.append((application_id, expected_stage))
+        if len(unique_items) == 200:
+            break
+
+    results = []
+    # Run each transition in its own transaction so one refusal never rolls back valid items.
+    for application_id, expected_stage in unique_items:
+        target = None
+        if action == "move" and expected_stage in rules.STAGES:
+            stage_index = rules.STAGES.index(expected_stage)
+            if stage_index + 1 < len(rules.STAGES):
+                target = rules.STAGES[stage_index + 1]
+
+        results.append(
+            transition(
+                application_id=application_id,
+                action=action,
+                actor=actor,
+                expected_stage=expected_stage,
+                target=target,
+                now=now,
+            )
+        )
+    return results
+
+
+def dismiss_alert(application, user, now=None):
+    if now is None:
+        now = timezone.now()
+
+    # Keyed by (application, stage_entered_at) so advancing to a later stage surfaces a new alert.
+    dismissal, _ = AlertDismissal.objects.get_or_create(
+        application=application,
+        stage_entered_at=application.stage_entered_at,
+        defaults={
+            "dismissed_by": user,
+            "dismissed_at": now,
+        },
+    )
+    return dismissal

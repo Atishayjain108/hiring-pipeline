@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.permissions import require_role
-from pipeline import rules, services
+from pipeline import rules, selectors, services
 from pipeline.forms import (
     ApplicationForm,
     AssignInterviewerForm,
@@ -376,3 +376,94 @@ def my_panel(request):
         "pipeline/my_panel.html",
         {"applications": applications},
     )
+
+
+@require_role("recruiter")
+def application_list(request):
+    page, total = selectors.search_applications(request.user, request.GET)
+    openings = JobOpening.objects.order_by("title")
+
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+    query_string = query_params.urlencode()
+
+    current_sort = (request.GET.get("sort") or "applied").strip()
+    if current_sort not in ("applied", "stage", "updated"):
+        current_sort = "applied"
+    current_direction = (request.GET.get("direction") or "").strip()
+    if current_direction not in ("asc", "desc"):
+        current_direction = "asc" if current_sort == "stage" else "desc"
+
+    return render(
+        request,
+        "pipeline/application_list.html",
+        {
+            "page": page,
+            "total": total,
+            "openings": openings,
+            "stage_choices": Application.Stage.choices,
+            "source_choices": Application.Source.choices,
+            "q": request.GET.get("q", ""),
+            "selected_opening": request.GET.get("opening", ""),
+            "selected_stage": request.GET.get("stage", ""),
+            "selected_source": request.GET.get("source", ""),
+            "current_sort": current_sort,
+            "current_direction": current_direction,
+            "include_archived": request.GET.get("include_archived") == "1",
+            "query_string": query_string,
+        },
+    )
+
+
+@require_role("recruiter")
+@require_POST
+def bulk_action(request):
+    action = request.POST.get("action", "")
+    if action not in ("move", "reject"):
+        messages.error(request, "Invalid bulk action.")
+        return redirect("application_list")
+
+    items = []
+    for raw_id in request.POST.getlist("application_ids"):
+        try:
+            application_id = int(raw_id)
+        except (TypeError, ValueError):
+            continue
+        expected_stage = request.POST.get(f"expected_stage_{application_id}", "")
+        items.append((application_id, expected_stage))
+
+    results = services.bulk_apply(items, action=action, actor=request.user)
+    succeeded_count = sum(1 for result in results if result.ok)
+    refused_count = len(results) - succeeded_count
+    return render(
+        request,
+        "pipeline/bulk_result.html",
+        {
+            "action": action,
+            "results": results,
+            "succeeded_count": succeeded_count,
+            "refused_count": refused_count,
+        },
+    )
+
+
+@require_role("recruiter")
+def alerts(request):
+    stalled = selectors.stalled_applications()
+    return render(
+        request,
+        "pipeline/alerts.html",
+        {"applications": stalled, "stall_days": selectors.STALL_DAYS},
+    )
+
+
+@require_role("recruiter")
+@require_POST
+def alert_dismiss(request, application_id):
+    application = get_object_or_404(
+        visible_applications(request.user),
+        pk=application_id,
+    )
+    services.dismiss_alert(application, request.user)
+    messages.success(request, f"Alert dismissed for {application.candidate_name}.")
+    return redirect("alerts")
