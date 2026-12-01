@@ -188,3 +188,108 @@ We're telling you this now because it should change how carefully you document a
 The 10 goals stated in this brief are the cutoff. Meet all 10, solidly, and you have a complete submission.
 
 Stretch ideas are optional. They exist for candidates who finish the 10 with time left and want to keep building — they are never required, and they do not make up for a goal you didn't hit. Doing 8 goals well beats doing 10 goals badly. If time is short, finish fewer goals properly rather than leaving all ten half-done.
+
+---
+
+## Running Locally
+
+Prerequisites: Python 3.11+ and a running PostgreSQL instance (required by the PL/pgSQL triggers in `pipeline/migrations/0002_events_append_only.py` and the partial `Lower` unique index in `pipeline/models.py`).
+
+1. Clone the repository and enter the project directory.
+2. Create and activate a virtual environment:
+   ```bash
+   python -m venv .venv
+   # Windows PowerShell:
+   .venv\Scripts\Activate.ps1
+   # macOS / Linux:
+   source .venv/bin/activate
+   ```
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. Create a `.env` file in the repository root (`config/settings.py` calls `load_dotenv()`):
+   ```dotenv
+   SECRET_KEY=replace-with-a-random-local-secret
+   DEBUG=1
+   ALLOWED_HOSTS=localhost,127.0.0.1
+   DATABASE_URL=postgres://postgres:postgres@localhost:5432/hiring_pipeline
+   APP_TIMEZONE=UTC
+   ```
+5. Create the PostgreSQL database named in `DATABASE_URL`, then run migrations:
+   ```bash
+   python manage.py migrate
+   ```
+6. Optionally seed demo data:
+   ```bash
+   python manage.py seed_demo
+   ```
+7. Start the development server and open `http://127.0.0.1:8000/login/`:
+   ```bash
+   python manage.py runserver
+   ```
+
+## Environment Variables
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `SECRET_KEY` | Yes | — | Django cryptographic signing key read from `os.environ["SECRET_KEY"]`. |
+| `DATABASE_URL` | Yes | — | PostgreSQL connection URL passed to `dj_database_url.config` (`conn_max_age=0`, `ssl_require=not DEBUG`). |
+| `DEBUG` | No | `0` (`False`) | Set to `1`, `true`, or `yes` (case-insensitive) for local development. When false, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`, and DB `ssl_require` are `True`. |
+| `ALLOWED_HOSTS` | No | empty (`[]`) | Comma-separated hostnames permitted to serve the application. |
+| `CSRF_TRUSTED_ORIGINS` | No | empty (`[]`) | Comma-separated origins with scheme (e.g. `https://example.onrender.com`) trusted for CSRF checks. |
+| `APP_TIMEZONE` | No | `UTC` | IANA time zone name used for `TIME_ZONE` (with `USE_TZ = True`). |
+
+## Running Tests
+
+Tests require `SECRET_KEY` and `DATABASE_URL` pointing to a PostgreSQL instance where the configured database user can create and drop the test database:
+
+```bash
+python manage.py test
+```
+
+This runs the 25 test methods across `pipeline/tests/test_rules.py`, `pipeline/tests/test_flows.py`, and `pipeline/tests/test_access.py`.
+
+## Seeding Demo Data
+
+```bash
+python manage.py seed_demo
+```
+
+Defined in `pipeline/management/commands/seed_demo.py`, the command is idempotent: if any `JobOpening` row already exists, it prints `already seeded` and exits without making changes. On an empty database it creates 2 recruiters, 3 interviewers, 4 job openings (3 open, 1 closed and archived), and 22 back-dated applications covering stalled alerts, dismissed/reappeared alerts, rejections and reinstatements, multi-interviewer assignments, feedback timelines, interviews scheduled this week, and hires this month.
+
+## Demo Credentials
+
+Defined in `pipeline/management/commands/seed_demo.py` (`DEMO_PASSWORD`, `RECRUITER_EMAILS`, `INTERVIEWER_EMAILS`):
+
+| Role | Email | Password |
+|------|-------|----------|
+| Recruiter | `recruiter1@demo.test` | `demo-password-123` |
+| Recruiter | `recruiter2@demo.test` | `demo-password-123` |
+| Interviewer | `interviewer1@demo.test` | `demo-password-123` |
+| Interviewer | `interviewer2@demo.test` | `demo-password-123` |
+| Interviewer | `interviewer3@demo.test` | `demo-password-123` |
+
+## Deployment Summary
+
+1. Provision a managed PostgreSQL database and a Python web service behind an HTTPS reverse proxy (`SECURE_PROXY_SSL_HEADER` is configured).
+2. Set `SECRET_KEY`, `DATABASE_URL`, `DEBUG=0`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, and optionally `APP_TIMEZONE` in the host environment.
+3. Install pinned dependencies from `requirements.txt` (`pip install -r requirements.txt`).
+4. Collect static files into `staticfiles/` for WhiteNoise (`python manage.py collectstatic --noinput`).
+5. Apply PostgreSQL migrations (`python manage.py migrate`) and optionally seed demo data (`python manage.py seed_demo`).
+6. Launch `gunicorn config.wsgi:application` and verify `GET /healthz/` returns `200 ok`.
+
+## Goal Verification Matrix
+
+| Goal | Where it is enforced | Which test proves it |
+|------|----------------------|----------------------|
+| 1. Accounts and roles | `accounts/models.py` (`User`, `User.Role`), `accounts/permissions.py` (`require_role`), `pipeline/selectors.py` (`visible_applications`), `pipeline/views.py`, `templates/registration/login.html` | `pipeline/tests/test_access.py` (`AccessMatrixTests.test_all_project_url_names_are_covered_in_expected`, `test_get_routes_access_matrix`, `test_post_routes_denied_cases`); `pipeline/tests/test_flows.py` (`PipelineFlowTests.test_views_enforce_roles_assignments_and_render_timeline_and_panel`) |
+| 2. Job openings | `pipeline/models.py` (`JobOpening`, `archived_at`, `Application.job_opening` `on_delete=PROTECT`), `pipeline/forms.py` (`JobOpeningForm`), `pipeline/views.py` (`opening_list`, `opening_create`, `opening_detail`, `opening_edit`, `opening_archive`, `opening_restore`), `pipeline/selectors.py` (`search_applications`) | `pipeline/tests/test_access.py` (`AccessMatrixTests.test_get_routes_access_matrix`, `test_post_routes_denied_cases` cover route permissions); `pipeline/tests/test_flows.py` (`M4SearchAlertBulkTests.test_search_filters_stage_sort_pagination_visibility_and_query_count` verifies archived openings are excluded unless `include_archived=1`; opening create/edit/archive/restore POST bodies have no dedicated functional test) |
+| 3. Applications inside job openings | `pipeline/models.py` (`Application`, `one_active_application_per_email_per_opening`), `pipeline/forms.py` (`ApplicationForm`), `pipeline/services.py` (`create_application`), `pipeline/views.py` (`opening_detail`, `application_create`, `application_detail`, `application_edit`) | `pipeline/tests/test_access.py` (`AccessMatrixTests.test_get_routes_access_matrix` covers route access); `pipeline/tests/test_flows.py` (`PipelineFlowTests.test_reinstate_refused_if_duplicate_active_application_exists` exercises `create_application` and per-opening active-email uniqueness; HTTP create/edit POST forms have no dedicated functional test) |
+| 4. A pipeline with rules | `pipeline/rules.py` (`STAGES`, `Refusal`, `decide`), `pipeline/models.py` (`rejected_from_stage_matches_stage` `CheckConstraint`), `pipeline/services.py` (`transition` with `select_for_update`), `pipeline/views.py` (`application_move`, `application_reject`, `application_reinstate`) | `pipeline/tests/test_rules.py` (all 10 tests in `DecideRulesTests`); `pipeline/tests/test_flows.py` (`PipelineFlowTests.test_move_reject_and_reinstate_restore_exact_previous_stage`, `test_skip_is_refused_and_leaves_application_and_events_unchanged`, `test_stale_expected_stage_is_refused_with_zero_events`, `test_reinstate_refused_if_duplicate_active_application_exists`, `test_views_enforce_roles_assignments_and_render_timeline_and_panel`) |
+| 5. Interview panel | `pipeline/models.py` (`InterviewAssignment`, `unique_application_interviewer`), `pipeline/migrations/0002_events_append_only.py` (`assignment_interviewer_only` trigger), `pipeline/forms.py` (`AssignInterviewerForm`), `pipeline/services.py` (`assign_interviewer`), `pipeline/selectors.py` (`visible_applications`), `pipeline/views.py` (`application_assign`, `my_panel`) | `pipeline/tests/test_flows.py` (`PipelineFlowTests.test_recruiter_cannot_be_assigned_as_interviewer`, `test_assign_interviewer_and_prevent_duplicate_assignment`, `test_views_enforce_roles_assignments_and_render_timeline_and_panel`, `M4SearchAlertBulkTests.test_search_filters_stage_sort_pagination_visibility_and_query_count`) |
+| 6. Finding candidates | `pipeline/selectors.py` (`search_applications`, `SORT_FIELDS`, `Paginator`), `pipeline/views.py` (`application_list`) | `pipeline/tests/test_flows.py` (`M4SearchAlertBulkTests.test_search_filters_stage_sort_pagination_visibility_and_query_count`) |
+| 7. Acting on many candidates at once | `pipeline/services.py` (`bulk_apply`), `pipeline/selectors.py` (`active_applications`, `export_rows`, `_csv_safe`), `pipeline/views.py` (`bulk_action`, `export_csv`) | `pipeline/tests/test_flows.py` (`M4SearchAlertBulkTests.test_bulk_apply_mixed_outcomes_and_role_enforcement` proves bulk actions); `pipeline/tests/test_access.py` (`AccessMatrixTests.test_get_routes_access_matrix` checks `export_csv` status codes; CSV row contents and `_csv_safe` have no dedicated test) |
+| 8. A dashboard | `pipeline/selectors.py` (`dashboard_numbers`, `weekly_counts`), `pipeline/views.py` (`dashboard`) | `pipeline/tests/test_flows.py` (`M5DashboardTests.test_dashboard_numbers_and_weekly_counts_with_fixed_data`); `pipeline/tests/test_access.py` (`AccessMatrixTests.test_get_routes_access_matrix` checks `dashboard` role redirects/200) |
+| 9. History you cannot rewrite | `pipeline/models.py` (`ApplicationEvent`), `pipeline/migrations/0002_events_append_only.py` (`application_events_no_update_delete`, `application_events_no_truncate` triggers), `pipeline/services.py` (`append_event`, `add_feedback`), `pipeline/views.py` (`application_detail`, `application_feedback`) | `pipeline/tests/test_flows.py` (`PipelineFlowTests.test_application_events_are_append_only_in_database`, `test_move_reject_and_reinstate_restore_exact_previous_stage`, `test_views_enforce_roles_assignments_and_render_timeline_and_panel`) |
+| 10. Stalled-application alerts | `pipeline/models.py` (`AlertDismissal`, `unique_application_stage_dismissal`), `pipeline/selectors.py` (`STALL_DAYS`, `stalled_applications`, `alert_context`), `pipeline/services.py` (`dismiss_alert`), `pipeline/views.py` (`alerts`, `alert_dismiss`), `templates/base.html` | `pipeline/tests/test_flows.py` (`M4SearchAlertBulkTests.test_stalled_alerts_boundaries_dismissal_and_reappearance_on_next_stage`) |
