@@ -15,7 +15,11 @@
     <br>
     <strong>Email:</strong> {{ application.email }}<br>
     <strong>Source:</strong> {{ application.get_source_display }}<br>
-    <strong>Stage:</strong> {{ application.get_stage_display }}<br>
+    <strong>Stage:</strong> {{ application.get_stage_display }}
+    {% if application.rejected_from_stage %}
+        (from {{ application.get_rejected_from_stage_display }})
+    {% endif %}
+    <br>
     <strong>Stage entered:</strong> {{ application.stage_entered_at|date:"Y-m-d H:i" }}<br>
     <strong>Created:</strong> {{ application.created_at|date:"Y-m-d H:i" }}<br>
     <strong>Updated:</strong> {{ application.updated_at|date:"Y-m-d H:i" }}
@@ -26,16 +30,102 @@
     <p>{{ application.notes|linebreaksbr }}</p>
 {% endif %}
 
-{% if user.role == "recruiter" %}
-    {% if application.job_opening.archived_at %}
-        <p class="notice">This opening is archived and read-only.</p>
+{% if application.job_opening.archived_at %}
+    <p class="notice">This opening is archived and read-only.</p>
+{% elif user.role == "recruiter" %}
+    <div class="actions">
+        <a href="{% url 'application_edit' application.pk %}">Edit application</a>
+        {% if next_stage %}
+            <form method="post" action="{% url 'application_move' application.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="target_stage" value="{{ next_stage }}">
+                <input type="hidden" name="expected_stage" value="{{ application.stage }}">
+                <button type="submit">Advance to {{ next_stage_label }}</button>
+            </form>
+        {% endif %}
+        {% if application.stage != "rejected" %}
+            <form method="post" action="{% url 'application_reject' application.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="expected_stage" value="{{ application.stage }}">
+                <button type="submit">Reject</button>
+            </form>
+        {% else %}
+            <form method="post" action="{% url 'application_reinstate' application.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="expected_stage" value="{{ application.stage }}">
+                <button type="submit">Reinstate to {{ application.get_rejected_from_stage_display }}</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <h2>Interviewers</h2>
+    {% if assignments %}
+        <ul>
+            {% for assignment in assignments %}
+                <li>
+                    {{ assignment.interviewer.username }}
+                    {% if assignment.scheduled_at %}
+                        (scheduled {{ assignment.scheduled_at|date:"Y-m-d H:i" }})
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
     {% else %}
-        <div class="actions">
-            <a href="{% url 'application_edit' application.pk %}">Edit application</a>
-        </div>
+        <p>No interviewers assigned yet.</p>
     {% endif %}
+
+    <h3>Assign interviewer</h3>
+    <form method="post" action="{% url 'application_assign' application.pk %}">
+        {% csrf_token %}
+        {{ assign_form.as_p }}
+        <button type="submit">Assign interviewer</button>
+    </form>
+{% elif user.role == "interviewer" %}
+    <h2>Add feedback</h2>
+    <form method="post" action="{% url 'application_feedback' application.pk %}">
+        {% csrf_token %}
+        {{ feedback_form.as_p }}
+        <button type="submit">Submit feedback</button>
+    </form>
 {% endif %}
 
 <h2>Timeline</h2>
-<p>Application timeline will appear here.</p>
+{% if events %}
+    <table>
+        <thead>
+            <tr>
+                <th>When</th>
+                <th>Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Who</th>
+                <th>Body</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+                <tr>
+                    <td>{{ event.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ event.get_event_type_display }}</td>
+                    <td>{{ event.get_from_stage_display|default:"-" }}</td>
+                    <td>{{ event.get_to_stage_display|default:"-" }}</td>
+                    <td>{{ event.actor.username }}</td>
+                    <td>
+                        {% if event.recommendation %}
+                            <strong>Recommendation:</strong> {{ event.recommendation }}
+                            {% if event.body %}<br>{% endif %}
+                        {% endif %}
+                        {% if event.body %}
+                            {{ event.body|linebreaksbr }}
+                        {% elif not event.recommendation %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No events recorded yet.</p>
+{% endif %}
 {% endblock %}

@@ -1,20 +1,33 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
+from django.db.models import OuterRef, Subquery
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.permissions import require_role
-from pipeline import services
-from pipeline.forms import ApplicationForm, JobOpeningForm
-from pipeline.models import JobOpening
+from pipeline import rules, services
+from pipeline.forms import (
+    ApplicationForm,
+    AssignInterviewerForm,
+    FeedbackForm,
+    JobOpeningForm,
+)
+from pipeline.models import Application, InterviewAssignment, JobOpening
 from pipeline.selectors import visible_applications
 
 DUPLICATE_EMAIL_ERROR = (
     "An active application with this email already exists for this opening."
 )
+
+
+def _add_result_message(request, result):
+    if result.ok:
+        messages.success(request, result.message)
+    else:
+        messages.error(request, result.message)
 
 
 def healthz(request):
@@ -178,10 +191,31 @@ def application_detail(request, pk):
         visible_applications(request.user).select_related("job_opening", "created_by"),
         pk=pk,
     )
+    events = application.events.select_related("actor").order_by("created_at", "id")
+    assignments = application.assignments.select_related(
+        "interviewer", "assigned_by"
+    ).order_by("assigned_at", "id")
+
+    next_stage = None
+    next_stage_label = ""
+    if application.stage in rules.STAGES:
+        stage_index = rules.STAGES.index(application.stage)
+        if stage_index + 1 < len(rules.STAGES):
+            next_stage = rules.STAGES[stage_index + 1]
+            next_stage_label = Application.Stage(next_stage).label
+
     return render(
         request,
         "pipeline/application_detail.html",
-        {"application": application},
+        {
+            "application": application,
+            "events": events,
+            "assignments": assignments,
+            "next_stage": next_stage,
+            "next_stage_label": next_stage_label,
+            "assign_form": AssignInterviewerForm(),
+            "feedback_form": FeedbackForm(),
+        },
     )
 
 
@@ -233,4 +267,114 @@ def application_edit(request, pk):
         request,
         "pipeline/application_form.html",
         {"form": form, "opening": opening, "application": application},
+    )
+
+
+@require_role("recruiter")
+@require_POST
+def application_move(request, pk):
+    application = get_object_or_404(visible_applications(request.user), pk=pk)
+    result = services.transition(
+        application_id=application.pk,
+        action="move",
+        actor=request.user,
+        expected_stage=request.POST.get("expected_stage", ""),
+        target=request.POST.get("target_stage", ""),
+    )
+    _add_result_message(request, result)
+    return redirect("application_detail", pk=application.pk)
+
+
+@require_role("recruiter")
+@require_POST
+def application_reject(request, pk):
+    application = get_object_or_404(visible_applications(request.user), pk=pk)
+    result = services.transition(
+        application_id=application.pk,
+        action="reject",
+        actor=request.user,
+        expected_stage=request.POST.get("expected_stage", ""),
+    )
+    _add_result_message(request, result)
+    return redirect("application_detail", pk=application.pk)
+
+
+@require_role("recruiter")
+@require_POST
+def application_reinstate(request, pk):
+    application = get_object_or_404(visible_applications(request.user), pk=pk)
+    result = services.transition(
+        application_id=application.pk,
+        action="reinstate",
+        actor=request.user,
+        expected_stage=request.POST.get("expected_stage", ""),
+    )
+    _add_result_message(request, result)
+    return redirect("application_detail", pk=application.pk)
+
+
+@require_role("recruiter")
+@require_POST
+def application_assign(request, pk):
+    application = get_object_or_404(
+        visible_applications(request.user).select_related("job_opening"),
+        pk=pk,
+    )
+    form = AssignInterviewerForm(request.POST)
+    if form.is_valid():
+        result = services.assign_interviewer(
+            application=application,
+            interviewer=form.cleaned_data["interviewer"],
+            assigned_by=request.user,
+            scheduled_at=form.cleaned_data["scheduled_at"],
+        )
+        _add_result_message(request, result)
+    else:
+        for field_errors in form.errors.values():
+            for error in field_errors:
+                messages.error(request, error)
+    return redirect("application_detail", pk=application.pk)
+
+
+@login_required
+@require_POST
+def application_feedback(request, pk):
+    # visible_applications limits interviewers to assigned applications (404 otherwise).
+    application = get_object_or_404(
+        visible_applications(request.user).select_related("job_opening"),
+        pk=pk,
+    )
+    form = FeedbackForm(request.POST)
+    if form.is_valid():
+        result = services.add_feedback(
+            application=application,
+            author=request.user,
+            body=form.cleaned_data["body"],
+            recommendation=form.cleaned_data["recommendation"],
+        )
+        _add_result_message(request, result)
+    else:
+        for field_errors in form.errors.values():
+            for error in field_errors:
+                messages.error(request, error)
+    return redirect("application_detail", pk=application.pk)
+
+
+@require_role("interviewer")
+def my_panel(request):
+    # Use a subquery for this interviewer's scheduled time so multiple assignments never duplicate rows.
+    scheduled_subquery = InterviewAssignment.objects.filter(
+        application=OuterRef("pk"),
+        interviewer=request.user,
+    ).values("scheduled_at")[:1]
+    applications = (
+        visible_applications(request.user)
+        .select_related("job_opening")
+        .annotate(scheduled_at=Subquery(scheduled_subquery))
+        .order_by("-created_at")
+    )
+    return render(
+        request,
+        "pipeline/my_panel.html",
+        {"applications": applications},
     )

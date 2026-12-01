@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}My Panel - Hiring Pipeline{% endblock %}
+
+{% block content %}
+<h1>My Panel</h1>
+
+{% if applications %}
+    <table>
+        <thead>
+            <tr>
+                <th>Candidate</th>
+                <th>Opening</th>
+                <th>Stage</th>
+                <th>Scheduled</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for application in applications %}
+                <tr>
+                    <td><a href="{% url 'application_detail' application.pk %}">{{ application.candidate_name }}</a></td>
+                    <td>{{ application.job_opening.title }}</td>
+                    <td>{{ application.get_stage_display }}</td>
+                    <td>
+                        {% if application.scheduled_at %}
+                            {{ application.scheduled_at|date:"Y-m-d H:i" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>You have no assigned applications yet.</p>
+{% endif %}
+{% endblock %}

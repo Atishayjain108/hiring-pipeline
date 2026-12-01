@@ -4,6 +4,7 @@ from pipeline import views
 
 urlpatterns = [
     path("healthz/", views.healthz, name="healthz"),
+    path("panel/", views.my_panel, name="my_panel"),
     path("openings/", views.opening_list, name="opening_list"),
     path("openings/new/", views.opening_create, name="opening_create"),
     path("openings/<int:pk>/", views.opening_detail, name="opening_detail"),
@@ -20,5 +21,30 @@ urlpatterns = [
         "applications/<int:pk>/edit/",
         views.application_edit,
         name="application_edit",
+    ),
+    path(
+        "applications/<int:pk>/move/",
+        views.application_move,
+        name="application_move",
+    ),
+    path(
+        "applications/<int:pk>/reject/",
+        views.application_reject,
+        name="application_reject",
+    ),
+    path(
+        "applications/<int:pk>/reinstate/",
+        views.application_reinstate,
+        name="application_reinstate",
+    ),
+    path(
+        "applications/<int:pk>/assign/",
+        views.application_assign,
+        name="application_assign",
+    ),
+    path(
+        "applications/<int:pk>/feedback/",
+        views.application_feedback,
+        name="application_feedback",
     ),
 ]

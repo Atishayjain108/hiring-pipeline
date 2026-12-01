@@ -88,7 +88,7 @@
                     <a href="{% url 'opening_list' %}">Openings</a>
                     <a href="{% url 'opening_create' %}">New Opening</a>
                 {% else %}
-                    <span>Interviewer View</span>
+                    <a href="{% url 'my_panel' %}">My Panel</a>
                 {% endif %}
             {% endif %}
         </div>
