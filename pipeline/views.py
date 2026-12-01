@@ -142,9 +142,7 @@ def opening_restore(request, pk):
 def application_create(request, pk):
     opening = get_object_or_404(JobOpening, pk=pk)
     if opening.archived_at is not None:
-        blocked_reason = (
-            "This opening is archived and read-only, so new applications cannot be added."
-        )
+        blocked_reason = "This opening is archived and read-only, so new applications cannot be added."
     elif opening.status == JobOpening.Status.CLOSED:
         blocked_reason = "This opening is closed and is not accepting new applications."
     else:
@@ -336,7 +334,7 @@ def application_assign(request, pk):
     return redirect("application_detail", pk=application.pk)
 
 
-@login_required
+@require_role("interviewer")
 @require_POST
 def application_feedback(request, pk):
     # visible_applications limits interviewers to assigned applications (404 otherwise).
