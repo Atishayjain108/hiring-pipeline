@@ -105,6 +105,58 @@
             align-items: center;
             margin-top: 1rem;
         }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .card {
+            border: 1px solid #d1d5db;
+            padding: 0.9rem 1rem;
+            background: #f9fafb;
+        }
+        .card-label {
+            font-size: 0.9em;
+            color: #4b5563;
+        }
+        .card-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+        .dashboard-tables {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.4rem;
+        }
+        .bar-label {
+            width: 6.5rem;
+            font-size: 0.9em;
+            flex-shrink: 0;
+        }
+        .bar-track {
+            flex: 1;
+            background: #f3f4f6;
+            height: 1.1rem;
+        }
+        .bar-fill {
+            background: #3b82f6;
+            height: 100%;
+        }
+        .bar-count {
+            width: 2.5rem;
+            text-align: right;
+            font-size: 0.9em;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
@@ -113,6 +165,7 @@
             <strong>Hiring Pipeline</strong>
             {% if user.is_authenticated %}
                 {% if user.role == "recruiter" %}
+                    <a href="{% url 'dashboard' %}">Dashboard</a>
                     <a href="{% url 'opening_list' %}">Openings</a>
                     <a href="{% url 'opening_create' %}">New Opening</a>
                     <a href="{% url 'application_list' %}">Applications</a>

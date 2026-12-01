@@ -1,3 +1,5 @@
+import csv
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
@@ -467,3 +469,56 @@ def alert_dismiss(request, application_id):
     services.dismiss_alert(application, request.user)
     messages.success(request, f"Alert dismissed for {application.candidate_name}.")
     return redirect("alerts")
+
+
+@login_required
+def dashboard(request):
+    # Redirect interviewers to their panel instead of returning 403 on the home URL.
+    if request.user.role != "recruiter":
+        return redirect("my_panel")
+
+    now = timezone.now()
+    numbers = selectors.dashboard_numbers(now=now)
+    weekly = selectors.weekly_counts(now=now)
+    max_week_count = max((count for _, count in weekly), default=0)
+
+    weekly_bars = [
+        {
+            "week_start": week_start,
+            "count": count,
+            "width_pct": round((count / max_week_count) * 100) if max_week_count else 0,
+        }
+        for week_start, count in weekly
+    ]
+    stage_rows = [
+        {
+            "stage": value,
+            "label": label,
+            "count": numbers["by_stage"].get(value, 0),
+        }
+        for value, label in Application.Stage.choices
+    ]
+
+    return render(
+        request,
+        "pipeline/dashboard.html",
+        {
+            "numbers": numbers,
+            "stage_rows": stage_rows,
+            "weekly_bars": weekly_bars,
+        },
+    )
+
+
+@require_role("recruiter")
+def export_csv(request):
+    now = timezone.now()
+    filename_date = timezone.localdate(now).isoformat()
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = (
+        f"attachment; filename=pipeline-{filename_date}.csv"
+    )
+    writer = csv.writer(response)
+    for row in selectors.export_rows(now=now):
+        writer.writerow(row)
+    return response

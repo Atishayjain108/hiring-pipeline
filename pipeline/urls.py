@@ -3,7 +3,9 @@ from django.urls import path
 from pipeline import views
 
 urlpatterns = [
+    path("", views.dashboard, name="dashboard"),
     path("healthz/", views.healthz, name="healthz"),
+    path("export/pipeline.csv", views.export_csv, name="export_csv"),
     path("panel/", views.my_panel, name="my_panel"),
     path("openings/", views.opening_list, name="opening_list"),
     path("openings/new/", views.opening_create, name="opening_create"),

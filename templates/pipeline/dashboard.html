@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Hiring Pipeline{% endblock %}
+
+{% block content %}
+<div class="actions">
+    <h1 style="margin: 0; margin-right: auto;">Dashboard</h1>
+    <a href="{% url 'export_csv' %}">Export active pipeline CSV</a>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <div class="card-label">Open positions</div>
+        <div class="card-value">{{ numbers.open_positions }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Active applications</div>
+        <div class="card-value">{{ numbers.active_applications }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Interviews this week</div>
+        <div class="card-value">{{ numbers.interviews_this_week }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Hires this month</div>
+        <div class="card-value">{{ numbers.hires_this_month }}</div>
+    </div>
+</div>
+
+<div class="dashboard-tables">
+    <section>
+        <h2>Active Applications by Opening</h2>
+        {% if numbers.by_opening %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Opening</th>
+                        <th>Active Applications</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in numbers.by_opening %}
+                        <tr>
+                            <td><a href="{% url 'opening_detail' row.id %}">{{ row.title }}</a></td>
+                            <td>{{ row.count }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No active openings yet.</p>
+        {% endif %}
+    </section>
+
+    <section>
+        <h2>Applications by Stage</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Stage</th>
+                    <th>Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in stage_rows %}
+                    <tr>
+                        <td>{{ row.label }}</td>
+                        <td>{{ row.count }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<section>
+    <h2>Applications Created per Week (Last 13 Weeks)</h2>
+    {% for bar in weekly_bars %}
+        <div class="bar-row">
+            <div class="bar-label">{{ bar.week_start|date:"Y-m-d" }}</div>
+            <div class="bar-track">
+                <div class="bar-fill" style="width: {{ bar.width_pct }}%;"></div>
+            </div>
+            <div class="bar-count">{{ bar.count }}</div>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}
