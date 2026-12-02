@@ -9,15 +9,15 @@
 </div>
 
 <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 mb-6">
-    <form method="get" action="{% url 'application_list' %}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+    <form id="filter-form" method="get" action="{% url 'application_list' %}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
         <label class="block text-sm">
             <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Search</span>
-            <input type="text" name="q" value="{{ q }}" placeholder="Name or email" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
+            <input type="text" name="q" value="{{ q }}" placeholder="Name or email" hx-get="{% url 'application_list' %}" hx-trigger="keyup changed delay:300ms, search" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
         </label>
 
         <label class="block text-sm">
             <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Opening</span>
-            <select name="opening" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
+            <select name="opening" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
                 <option value="">All openings</option>
                 {% for opening in openings %}
                     <option value="{{ opening.pk }}"{% if opening.pk|stringformat:"s" == selected_opening %} selected{% endif %}>
@@ -29,7 +29,7 @@
 
         <label class="block text-sm">
             <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Stage</span>
-            <select name="stage" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
+            <select name="stage" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
                 <option value="">All stages</option>
                 {% for value, label in stage_choices %}
                     <option value="{{ value }}"{% if value == selected_stage %} selected{% endif %}>{{ label }}</option>
@@ -39,7 +39,7 @@
 
         <label class="block text-sm">
             <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Source</span>
-            <select name="source" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
+            <select name="source" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
                 <option value="">All sources</option>
                 {% for value, label in source_choices %}
                     <option value="{{ value }}"{% if value == selected_source %} selected{% endif %}>{{ label }}</option>
@@ -49,7 +49,7 @@
 
         <label class="block text-sm">
             <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Sort</span>
-            <select name="sort" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
+            <select name="sort" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
                 <option value="applied"{% if current_sort == "applied" %} selected{% endif %}>Applied</option>
                 <option value="stage"{% if current_sort == "stage" %} selected{% endif %}>Stage</option>
                 <option value="updated"{% if current_sort == "updated" %} selected{% endif %}>Updated</option>
@@ -58,14 +58,14 @@
 
         <label class="block text-sm">
             <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Direction</span>
-            <select name="direction" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
+            <select name="direction" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
                 <option value="desc"{% if current_direction == "desc" %} selected{% endif %}>Descending</option>
                 <option value="asc"{% if current_direction == "asc" %} selected{% endif %}>Ascending</option>
             </select>
         </label>
 
         <label class="flex items-center gap-2 py-2 text-sm font-medium text-slate-700 cursor-pointer">
-            <input type="checkbox" name="include_archived" value="1"{% if include_archived %} checked{% endif %} class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+            <input type="checkbox" name="include_archived" value="1"{% if include_archived %} checked{% endif %} hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
             <span>Include archived</span>
         </label>
 
@@ -76,86 +76,35 @@
     </form>
 </div>
 
-<div class="mb-3 flex items-center justify-between text-sm text-slate-600">
-    <p><strong class="font-semibold text-slate-900">Total:</strong> {{ total }} application{{ total|pluralize }}</p>
+<div id="application-results">
+    {% include "pipeline/_application_table.html" %}
 </div>
+{% endblock %}
 
-{% if page.object_list %}
-    <form method="post" action="{% url 'bulk_action' %}">
-        {% csrf_token %}
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            {% if user.role == "recruiter" %}
-                <div class="px-6 py-3.5 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center gap-2.5">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Bulk actions:</span>
-                    <button type="submit" name="action" value="move" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-xs transition-colors">Advance</button>
-                    <button type="submit" name="action" value="reject" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-rose-700 border border-rose-300 hover:bg-rose-50 transition-colors">Reject</button>
-                </div>
-            {% endif %}
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-50 border-b border-slate-200">
-                            {% if user.role == "recruiter" %}
-                                <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Select</th>
-                            {% endif %}
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Candidate</th>
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Email</th>
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Opening</th>
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Source</th>
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Stage</th>
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Applied</th>
-                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Updated</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 text-sm">
-                        {% for application in page %}
-                            <tr class="hover:bg-slate-50/80 transition-colors">
-                                {% if user.role == "recruiter" %}
-                                    <td class="px-4 py-3.5">
-                                        <input type="checkbox" name="application_ids" value="{{ application.pk }}" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                                    </td>
-                                {% endif %}
-                                <td class="px-4 py-3.5 font-medium">
-                                    <input type="hidden" name="expected_stage_{{ application.pk }}" value="{{ application.stage }}">
-                                    <a href="{% url 'application_detail' application.pk %}" class="text-indigo-600 hover:text-indigo-800 hover:underline">{{ application.candidate_name }}</a>
-                                </td>
-                                <td class="px-4 py-3.5 text-slate-600">{{ application.email }}</td>
-                                <td class="px-4 py-3.5">
-                                    <a href="{% url 'opening_detail' application.job_opening.pk %}" class="text-slate-700 hover:text-indigo-600 hover:underline">{{ application.job_opening.title }}</a>
-                                </td>
-                                <td class="px-4 py-3.5 text-slate-600">{{ application.get_source_display }}</td>
-                                <td class="px-4 py-3.5">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if application.stage == 'applied' %}bg-sky-100 text-sky-800{% elif application.stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif application.stage == 'interview' %}bg-amber-100 text-amber-800{% elif application.stage == 'offer' %}bg-purple-100 text-purple-800{% elif application.stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
-                                        {{ application.get_stage_display }}
-                                    </span>
-                                </td>
-                                <td class="px-4 py-3.5 text-slate-600 tabular-nums">{{ application.created_at|date:"Y-m-d" }}</td>
-                                <td class="px-4 py-3.5 text-slate-600 tabular-nums">{{ application.updated_at|date:"Y-m-d" }}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </form>
-
-    {% if page.paginator.num_pages > 1 %}
-        <div class="mt-6 flex items-center justify-between bg-white rounded-xl border border-slate-200 shadow-sm px-5 py-3 text-sm">
-            <span class="text-slate-600">Page <strong class="font-semibold text-slate-900">{{ page.number }}</strong> of <strong class="font-semibold text-slate-900">{{ page.paginator.num_pages }}</strong></span>
-            <div class="flex items-center gap-2">
-                {% if page.has_previous %}
-                    <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.previous_page_number }}" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors">Previous</a>
-                {% endif %}
-                {% if page.has_next %}
-                    <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.next_page_number }}" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors">Next</a>
-                {% endif %}
-            </div>
-        </div>
-    {% endif %}
-{% else %}
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm px-6 py-10 text-center text-sm text-slate-500">
-        No applications match your filters.
-    </div>
-{% endif %}
+{% block extra_scripts %}
+<script>
+    (function () {
+        var root = document.getElementById("application-results");
+        if (!root) return;
+        function syncBulkToolbar() {
+            var boxes = root.querySelectorAll('input[name="application_ids"]');
+            var checked = root.querySelectorAll('input[name="application_ids"]:checked').length;
+            var selectAll = root.querySelector("#bulk-select-all");
+            var badge = root.querySelector("#bulk-selected-count");
+            if (badge) badge.textContent = checked + " selected";
+            if (selectAll) selectAll.checked = boxes.length > 0 && checked === boxes.length;
+            root.querySelectorAll("[data-bulk-btn]").forEach(function (btn) {
+                btn.disabled = checked === 0;
+            });
+        }
+        root.addEventListener("change", function (e) {
+            if (e.target && e.target.id === "bulk-select-all") {
+                root.querySelectorAll('input[name="application_ids"]').forEach(function (cb) { cb.checked = e.target.checked; });
+            }
+            syncBulkToolbar();
+        });
+        document.addEventListener("htmx:afterSwap", syncBulkToolbar);
+        syncBulkToolbar();
+    })();
+</script>
 {% endblock %}

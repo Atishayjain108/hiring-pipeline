@@ -204,6 +204,47 @@ def application_detail(request, pk):
             next_stage = rules.STAGES[stage_index + 1]
             next_stage_label = Application.Stage(next_stage).label
 
+    active_stage = (
+        application.rejected_from_stage
+        if application.stage == Application.Stage.REJECTED
+        else application.stage
+    )
+    active_idx = (
+        rules.STAGES.index(active_stage) if active_stage in rules.STAGES else -1
+    )
+    stage_steps = []
+    for idx, stage_value in enumerate(rules.STAGES):
+        if application.stage == Application.Stage.REJECTED:
+            if idx < active_idx:
+                step_status = "completed"
+            elif idx == active_idx:
+                step_status = "rejected_at"
+            else:
+                step_status = "upcoming"
+        elif application.stage == Application.Stage.HIRED:
+            step_status = "current" if idx == active_idx else "completed"
+        else:
+            if idx < active_idx:
+                step_status = "completed"
+            elif idx == active_idx:
+                step_status = "current"
+            else:
+                step_status = "upcoming"
+        stage_steps.append(
+            {
+                "value": stage_value,
+                "label": Application.Stage(stage_value).label,
+                "status": step_status,
+            }
+        )
+
+    # Reapplicant history is restricted to recruiters; interviewers must not see other openings.
+    prior_apps = (
+        selectors.prior_applications(application)
+        if request.user.role == "recruiter"
+        else []
+    )
+
     return render(
         request,
         "pipeline/application_detail.html",
@@ -213,6 +254,8 @@ def application_detail(request, pk):
             "assignments": assignments,
             "next_stage": next_stage,
             "next_stage_label": next_stage_label,
+            "stage_steps": stage_steps,
+            "prior_apps": prior_apps,
             "assign_form": AssignInterviewerForm(),
             "feedback_form": FeedbackForm(),
         },
@@ -396,9 +439,14 @@ def application_list(request):
     if current_direction not in ("asc", "desc"):
         current_direction = "asc" if current_sort == "stage" else "desc"
 
+    template_name = (
+        "pipeline/_application_table.html"
+        if request.headers.get("HX-Request") == "true"
+        else "pipeline/application_list.html"
+    )
     return render(
         request,
-        "pipeline/application_list.html",
+        template_name,
         {
             "page": page,
             "total": total,
@@ -467,6 +515,8 @@ def alert_dismiss(request, application_id):
         pk=application_id,
     )
     services.dismiss_alert(application, request.user)
+    if request.headers.get("HX-Request") == "true":
+        return HttpResponse("")
     messages.success(request, f"Alert dismissed for {application.candidate_name}.")
     return redirect("alerts")
 

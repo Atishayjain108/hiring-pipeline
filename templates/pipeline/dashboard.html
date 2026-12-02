@@ -19,21 +19,21 @@
 </div>
 
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-    <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-indigo-600 shadow-sm p-5">
+    <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-indigo-600 shadow-sm hover:shadow-md transition-shadow p-5">
         <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Open Positions</div>
-        <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2">{{ numbers.open_positions }}</div>
+        <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2 tabular-nums">{{ numbers.open_positions }}</div>
     </div>
-    <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-sky-500 shadow-sm p-5">
+    <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-sky-500 shadow-sm hover:shadow-md transition-shadow p-5">
         <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Applications</div>
-        <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2">{{ numbers.active_applications }}</div>
+        <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2 tabular-nums">{{ numbers.active_applications }}</div>
     </div>
-    <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-amber-500 shadow-sm p-5">
+    <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-amber-500 shadow-sm hover:shadow-md transition-shadow p-5">
         <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Interviews This Week</div>
-        <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2">{{ numbers.interviews_this_week }}</div>
+        <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2 tabular-nums">{{ numbers.interviews_this_week }}</div>
     </div>
-    <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-emerald-500 shadow-sm p-5">
+    <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-emerald-500 shadow-sm hover:shadow-md transition-shadow p-5">
         <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Hires This Month</div>
-        <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2">{{ numbers.hires_this_month }}</div>
+        <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2 tabular-nums">{{ numbers.hires_this_month }}</div>
     </div>
 </div>
 

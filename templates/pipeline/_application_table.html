@@ -1,0 +1,93 @@
+<div class="mb-3 flex items-center justify-between text-sm text-slate-600">
+    <p><strong class="font-semibold text-slate-900">Total:</strong> {{ total }} application{{ total|pluralize }}</p>
+</div>
+
+{% if page.object_list %}
+    <form method="post" action="{% url 'bulk_action' %}" id="bulk-action-form">
+        {% csrf_token %}
+        {% if user.role == "recruiter" %}
+            <div class="sticky top-16 z-20 mb-3 bg-white/95 backdrop-blur rounded-xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                        <input type="checkbox" id="bulk-select-all" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <span>Select All</span>
+                    </label>
+                    <span id="bulk-selected-count" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 tabular-nums">0 selected</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button type="submit" name="action" value="move" data-bulk-btn disabled class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-xs transition-colors disabled:opacity-45 disabled:pointer-events-none">Advance</button>
+                    <button type="submit" name="action" value="reject" data-bulk-btn disabled onclick="return confirm('Are you sure you want to reject the selected applications?');" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-rose-700 border border-rose-300 hover:bg-rose-50 transition-colors disabled:opacity-45 disabled:pointer-events-none">Reject</button>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200">
+                            {% if user.role == "recruiter" %}
+                                <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Select</th>
+                            {% endif %}
+                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Candidate</th>
+                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Email</th>
+                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Opening</th>
+                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Source</th>
+                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Stage</th>
+                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Applied</th>
+                            <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                        {% for application in page %}
+                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                {% if user.role == "recruiter" %}
+                                    <td class="px-4 py-3.5">
+                                        <input type="checkbox" name="application_ids" value="{{ application.pk }}" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                    </td>
+                                {% endif %}
+                                <td class="px-4 py-3.5 font-medium">
+                                    <input type="hidden" name="expected_stage_{{ application.pk }}" value="{{ application.stage }}">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-semibold text-xs shrink-0 ring-1 ring-indigo-200/70" aria-hidden="true">{{ application.candidate_name|slice:":1"|upper }}</span>
+                                        <a href="{% url 'application_detail' application.pk %}" class="text-indigo-600 hover:text-indigo-800 hover:underline">{{ application.candidate_name }}</a>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3.5 text-slate-600">{{ application.email }}</td>
+                                <td class="px-4 py-3.5">
+                                    <a href="{% url 'opening_detail' application.job_opening.pk %}" class="text-slate-700 hover:text-indigo-600 hover:underline">{{ application.job_opening.title }}</a>
+                                </td>
+                                <td class="px-4 py-3.5 text-slate-600">{{ application.get_source_display }}</td>
+                                <td class="px-4 py-3.5">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if application.stage == 'applied' %}bg-sky-100 text-sky-800{% elif application.stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif application.stage == 'interview' %}bg-amber-100 text-amber-800{% elif application.stage == 'offer' %}bg-purple-100 text-purple-800{% elif application.stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                        {{ application.get_stage_display }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3.5 text-slate-600 tabular-nums">{{ application.created_at|date:"Y-m-d" }}</td>
+                                <td class="px-4 py-3.5 text-slate-600 tabular-nums">{{ application.updated_at|date:"Y-m-d" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    {% if page.paginator.num_pages > 1 %}
+        <div class="mt-6 flex items-center justify-between bg-white rounded-xl border border-slate-200 shadow-sm px-5 py-3 text-sm">
+            <span class="text-slate-600">Page <strong class="font-semibold text-slate-900">{{ page.number }}</strong> of <strong class="font-semibold text-slate-900">{{ page.paginator.num_pages }}</strong></span>
+            <div class="flex items-center gap-2">
+                {% if page.has_previous %}
+                    <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.previous_page_number }}" hx-get="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.previous_page_number }}" hx-target="#application-results" hx-push-url="true" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors">Previous</a>
+                {% endif %}
+                {% if page.has_next %}
+                    <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.next_page_number }}" hx-get="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.next_page_number }}" hx-target="#application-results" hx-push-url="true" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors">Next</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+{% else %}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm px-6 py-10 text-center text-sm text-slate-500">
+        No applications match your filters.
+    </div>
+{% endif %}

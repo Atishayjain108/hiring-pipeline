@@ -923,3 +923,95 @@ class M5DashboardTests(TestCase):
         self.assertEqual(weekly_map["2026-03-23"], 1)
         self.assertEqual(weekly_map["2026-04-06"], 1)
         self.assertEqual(weekly_map["2026-04-13"], 2)
+
+
+class U2ReapplicantHistoryTests(TestCase):
+    def test_prior_applications_visible_to_recruiter_and_hidden_from_interviewer(self):
+        t0 = datetime(2026, 5, 1, 9, 0, tzinfo=dt_timezone.utc)
+        recruiter = User.objects.create_user(
+            username="recruiter_u2@example.com",
+            email="recruiter_u2@example.com",
+            password="password123",
+            role=User.Role.RECRUITER,
+        )
+        interviewer = User.objects.create_user(
+            username="interviewer_u2@example.com",
+            email="interviewer_u2@example.com",
+            password="password123",
+            role=User.Role.INTERVIEWER,
+        )
+        opening_prior_old = JobOpening.objects.create(
+            title="Platform Engineer",
+            department="Engineering",
+            created_by=recruiter,
+            created_at=t0,
+            updated_at=t0,
+        )
+        opening_prior_recent = JobOpening.objects.create(
+            title="Site Reliability Engineer",
+            department="Infrastructure",
+            created_by=recruiter,
+            created_at=t0,
+            updated_at=t0,
+        )
+        opening_current = JobOpening.objects.create(
+            title="Staff Backend Engineer",
+            department="Engineering",
+            created_by=recruiter,
+            created_at=t0,
+            updated_at=t0,
+        )
+
+        prior_old = services.create_application(
+            opening=opening_prior_old,
+            actor=recruiter,
+            data={"candidate_name": "Grace Hopper", "email": "GRACE@Example.com"},
+            now=t0,
+        )
+        services.transition(
+            prior_old.pk, "reject", recruiter, "applied", now=t0 + timedelta(days=1)
+        )
+        prior_recent = services.create_application(
+            opening=opening_prior_recent,
+            actor=recruiter,
+            data={"candidate_name": "Grace Hopper", "email": "grace@example.com"},
+            now=t0 + timedelta(days=5),
+        )
+        current_app = services.create_application(
+            opening=opening_current,
+            actor=recruiter,
+            data={"candidate_name": "Grace Hopper", "email": "grace@example.com"},
+            now=t0 + timedelta(days=10),
+        )
+        services.create_application(
+            opening=opening_current,
+            actor=recruiter,
+            data={"candidate_name": "Other Person", "email": "other@example.com"},
+            now=t0 + timedelta(days=11),
+        )
+        services.assign_interviewer(
+            application=current_app,
+            interviewer=interviewer,
+            assigned_by=recruiter,
+            now=t0 + timedelta(days=10, hours=1),
+        )
+
+        prior = list(selectors.prior_applications(current_app))
+        self.assertEqual(prior, [prior_recent, prior_old])
+
+        self.client.force_login(recruiter)
+        recruiter_resp = self.client.get(reverse("application_detail", args=[current_app.pk]))
+        self.assertEqual(recruiter_resp.status_code, 200)
+        self.assertContains(recruiter_resp, "Reapplicant History")
+        self.assertContains(recruiter_resp, "Platform Engineer")
+        self.assertContains(recruiter_resp, "Site Reliability Engineer")
+        self.assertContains(recruiter_resp, reverse("application_detail", args=[prior_old.pk]))
+        self.assertContains(recruiter_resp, reverse("application_detail", args=[prior_recent.pk]))
+
+        self.client.force_login(interviewer)
+        interviewer_resp = self.client.get(reverse("application_detail", args=[current_app.pk]))
+        self.assertEqual(interviewer_resp.status_code, 200)
+        self.assertNotContains(interviewer_resp, "Reapplicant History")
+        self.assertNotContains(interviewer_resp, "Platform Engineer")
+        self.assertNotContains(interviewer_resp, "Site Reliability Engineer")
+        self.assertNotContains(interviewer_resp, reverse("application_detail", args=[prior_old.pk]))

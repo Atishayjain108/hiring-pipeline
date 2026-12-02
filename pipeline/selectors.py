@@ -299,3 +299,15 @@ def weekly_counts(now=None):
             counts_by_week[week_start] += 1
 
     return [(week_start, counts_by_week[week_start]) for week_start in week_starts]
+
+
+def prior_applications(application):
+    email = (application.email or "").strip().lower()
+    if not email:
+        return Application.objects.none()
+    return (
+        Application.objects.filter(email__iexact=email)
+        .exclude(pk=application.pk)
+        .select_related("job_opening")
+        .order_by("-created_at", "-pk")
+    )

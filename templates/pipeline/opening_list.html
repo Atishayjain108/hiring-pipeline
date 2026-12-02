@@ -38,7 +38,13 @@
                             <td class="px-6 py-4 font-medium">
                                 <a href="{% url 'opening_detail' opening.pk %}" class="text-indigo-600 hover:text-indigo-800 hover:underline">{{ opening.title }}</a>
                             </td>
-                            <td class="px-6 py-4 text-slate-600">{{ opening.department|default:"-" }}</td>
+                            <td class="px-6 py-4 text-slate-600">
+                                {% if opening.department %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">{{ opening.department }}</span>
+                                {% else %}
+                                    <span class="text-slate-400">-</span>
+                                {% endif %}
+                            </td>
                             <td class="px-6 py-4">
                                 {% if opening.status == "open" %}
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">{{ opening.get_status_display }}</span>
