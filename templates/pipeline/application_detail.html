@@ -3,129 +3,215 @@
 {% block title %}{{ application.candidate_name }} - Hiring Pipeline{% endblock %}
 
 {% block content %}
-<h1>{{ application.candidate_name }}</h1>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <div class="lg:col-span-2 space-y-6">
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-5 border-b border-slate-100">
+                <div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ application.candidate_name }}</h1>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if application.stage == 'applied' %}bg-sky-100 text-sky-800{% elif application.stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif application.stage == 'interview' %}bg-amber-100 text-amber-800{% elif application.stage == 'offer' %}bg-purple-100 text-purple-800{% elif application.stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                            {{ application.get_stage_display }}
+                        </span>
+                        {% if application.rejected_from_stage %}
+                            <span class="text-xs font-medium text-slate-500">(from {{ application.get_rejected_from_stage_display }})</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-sm text-slate-600 mt-1.5">{{ application.email }}</p>
+                </div>
 
-<p>
-    <strong>Opening:</strong>
-    {% if user.role == "recruiter" %}
-        <a href="{% url 'opening_detail' application.job_opening.pk %}">{{ application.job_opening.title }}</a>
-    {% else %}
-        {{ application.job_opening.title }}
-    {% endif %}
-    <br>
-    <strong>Email:</strong> {{ application.email }}<br>
-    <strong>Source:</strong> {{ application.get_source_display }}<br>
-    <strong>Stage:</strong> {{ application.get_stage_display }}
-    {% if application.rejected_from_stage %}
-        (from {{ application.get_rejected_from_stage_display }})
-    {% endif %}
-    <br>
-    <strong>Stage entered:</strong> {{ application.stage_entered_at|date:"Y-m-d H:i" }}<br>
-    <strong>Created:</strong> {{ application.created_at|date:"Y-m-d H:i" }}<br>
-    <strong>Updated:</strong> {{ application.updated_at|date:"Y-m-d H:i" }}
-</p>
+                {% if not application.job_opening.archived_at and user.role == "recruiter" %}
+                    <a href="{% url 'application_edit' application.pk %}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 shadow-xs transition-colors shrink-0">Edit application</a>
+                {% endif %}
+            </div>
 
-{% if application.notes %}
-    <h2>Notes</h2>
-    <p>{{ application.notes|linebreaksbr }}</p>
-{% endif %}
+            <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 py-5 text-sm">
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Opening</dt>
+                    <dd class="mt-1 font-medium text-slate-900">
+                        {% if user.role == "recruiter" %}
+                            <a href="{% url 'opening_detail' application.job_opening.pk %}" class="text-indigo-600 hover:text-indigo-800 hover:underline">{{ application.job_opening.title }}</a>
+                        {% else %}
+                            {{ application.job_opening.title }}
+                        {% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Source</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ application.get_source_display }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Stage entered</dt>
+                    <dd class="mt-1 font-medium text-slate-900 tabular-nums">{{ application.stage_entered_at|date:"Y-m-d H:i" }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Created</dt>
+                    <dd class="mt-1 text-slate-700 tabular-nums">{{ application.created_at|date:"Y-m-d H:i" }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Updated</dt>
+                    <dd class="mt-1 text-slate-700 tabular-nums">{{ application.updated_at|date:"Y-m-d H:i" }}</dd>
+                </div>
+            </dl>
 
-{% if application.job_opening.archived_at %}
-    <p class="notice">This opening is archived and read-only.</p>
-{% elif user.role == "recruiter" %}
-    <div class="actions">
-        <a href="{% url 'application_edit' application.pk %}">Edit application</a>
-        {% if next_stage %}
-            <form method="post" action="{% url 'application_move' application.pk %}">
-                {% csrf_token %}
-                <input type="hidden" name="target_stage" value="{{ next_stage }}">
-                <input type="hidden" name="expected_stage" value="{{ application.stage }}">
-                <button type="submit">Advance to {{ next_stage_label }}</button>
-            </form>
-        {% endif %}
-        {% if application.stage != "rejected" %}
-            <form method="post" action="{% url 'application_reject' application.pk %}">
-                {% csrf_token %}
-                <input type="hidden" name="expected_stage" value="{{ application.stage }}">
-                <button type="submit">Reject</button>
-            </form>
-        {% else %}
-            <form method="post" action="{% url 'application_reinstate' application.pk %}">
-                {% csrf_token %}
-                <input type="hidden" name="expected_stage" value="{{ application.stage }}">
-                <button type="submit">Reinstate to {{ application.get_rejected_from_stage_display }}</button>
-            </form>
-        {% endif %}
+            {% if application.notes %}
+                <div class="pt-5 border-t border-slate-100">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Notes</h2>
+                    <p class="text-sm text-slate-700 leading-relaxed">{{ application.notes|linebreaksbr }}</p>
+                </div>
+            {% endif %}
+
+            {% if application.job_opening.archived_at %}
+                <div class="mt-5 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm font-medium text-amber-900">
+                    This opening is archived and read-only.
+                </div>
+            {% elif user.role == "recruiter" %}
+                <div class="mt-5 pt-5 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                    {% if next_stage %}
+                        <form method="post" action="{% url 'application_move' application.pk %}" class="inline m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="target_stage" value="{{ next_stage }}">
+                            <input type="hidden" name="expected_stage" value="{{ application.stage }}">
+                            <button type="submit" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-colors">Advance to {{ next_stage_label }}</button>
+                        </form>
+                    {% endif %}
+
+                    {% if application.stage != "rejected" %}
+                        <form method="post" action="{% url 'application_reject' application.pk %}" class="inline m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="expected_stage" value="{{ application.stage }}">
+                            <button type="submit" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-white text-rose-700 border border-rose-300 hover:bg-rose-50 transition-colors">Reject</button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{% url 'application_reinstate' application.pk %}" class="inline m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="expected_stage" value="{{ application.stage }}">
+                            <button type="submit" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm transition-colors">Reinstate to {{ application.get_rejected_from_stage_display }}</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-6">Timeline</h2>
+
+            {% if events %}
+                <ol class="relative border-l-2 border-slate-200 ml-3 space-y-6">
+                    {% for event in events %}
+                        <li class="ml-6">
+                            <span class="absolute -left-[9px] mt-1.5 w-4 h-4 rounded-full ring-4 ring-white {% if event.event_type == 'created' %}bg-sky-500{% elif event.event_type == 'stage_changed' %}bg-indigo-500{% elif event.event_type == 'rejected' %}bg-rose-500{% elif event.event_type == 'reinstated' %}bg-emerald-500{% elif event.event_type == 'assigned' %}bg-amber-500{% else %}bg-purple-500{% endif %}"></span>
+
+                            {% if event.event_type == "feedback_added" %}
+                                <div class="rounded-xl bg-purple-50/60 border border-purple-200 p-4">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="text-sm font-semibold text-slate-900">{{ event.get_event_type_display }}</span>
+                                            <span class="text-xs text-slate-500">by {{ event.actor.username }}</span>
+                                        </div>
+                                        <time class="text-xs text-slate-500 tabular-nums">{{ event.created_at|date:"Y-m-d H:i" }}</time>
+                                    </div>
+
+                                    {% if event.recommendation %}
+                                        <div class="mt-2.5 text-sm text-slate-800">
+                                            <strong class="font-semibold">Recommendation:</strong>
+                                            <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-purple-100 text-purple-900">{{ event.recommendation }}</span>
+                                        </div>
+                                    {% endif %}
+
+                                    {% if event.body %}
+                                        <p class="mt-2 text-sm text-slate-700 leading-relaxed">{{ event.body|linebreaksbr }}</p>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <div>
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="text-sm font-semibold text-slate-900">{{ event.get_event_type_display }}</span>
+                                            <span class="text-xs text-slate-500">by {{ event.actor.username }}</span>
+                                        </div>
+                                        <time class="text-xs text-slate-500 tabular-nums">{{ event.created_at|date:"Y-m-d H:i" }}</time>
+                                    </div>
+
+                                    {% if event.from_stage or event.to_stage %}
+                                        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                                            {% if event.from_stage %}
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full font-semibold {% if event.from_stage == 'applied' %}bg-sky-100 text-sky-800{% elif event.from_stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif event.from_stage == 'interview' %}bg-amber-100 text-amber-800{% elif event.from_stage == 'offer' %}bg-purple-100 text-purple-800{% elif event.from_stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                                    {{ event.get_from_stage_display }}
+                                                </span>
+                                            {% endif %}
+                                            {% if event.from_stage and event.to_stage %}
+                                                <span class="text-slate-400">&rarr;</span>
+                                            {% endif %}
+                                            {% if event.to_stage %}
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full font-semibold {% if event.to_stage == 'applied' %}bg-sky-100 text-sky-800{% elif event.to_stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif event.to_stage == 'interview' %}bg-amber-100 text-amber-800{% elif event.to_stage == 'offer' %}bg-purple-100 text-purple-800{% elif event.to_stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                                    {{ event.get_to_stage_display }}
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+
+                                    {% if event.recommendation %}
+                                        <div class="mt-2 text-sm text-slate-800">
+                                            <strong>Recommendation:</strong> {{ event.recommendation }}
+                                        </div>
+                                    {% endif %}
+
+                                    {% if event.body %}
+                                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">{{ event.body|linebreaksbr }}</p>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <p class="text-sm text-slate-500">No events recorded yet.</p>
+            {% endif %}
+        </section>
     </div>
 
-    <h2>Interviewers</h2>
-    {% if assignments %}
-        <ul>
-            {% for assignment in assignments %}
-                <li>
-                    {{ assignment.interviewer.username }}
-                    {% if assignment.scheduled_at %}
-                        (scheduled {{ assignment.scheduled_at|date:"Y-m-d H:i" }})
-                    {% endif %}
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>No interviewers assigned yet.</p>
-    {% endif %}
+    <aside class="space-y-6">
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4">Interview Panel</h2>
 
-    <h3>Assign interviewer</h3>
-    <form method="post" action="{% url 'application_assign' application.pk %}">
-        {% csrf_token %}
-        {{ assign_form.as_p }}
-        <button type="submit">Assign interviewer</button>
-    </form>
-{% elif user.role == "interviewer" %}
-    <h2>Add feedback</h2>
-    <form method="post" action="{% url 'application_feedback' application.pk %}">
-        {% csrf_token %}
-        {{ feedback_form.as_p }}
-        <button type="submit">Submit feedback</button>
-    </form>
-{% endif %}
+            {% if assignments %}
+                <ul class="divide-y divide-slate-100 text-sm">
+                    {% for assignment in assignments %}
+                        <li class="py-2.5 first:pt-0 last:pb-0">
+                            <div class="font-medium text-slate-900">{{ assignment.interviewer.username }}</div>
+                            {% if assignment.scheduled_at %}
+                                <div class="text-xs text-slate-500 mt-0.5 tabular-nums">Scheduled {{ assignment.scheduled_at|date:"Y-m-d H:i" }}</div>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-sm text-slate-500">No interviewers assigned yet.</p>
+            {% endif %}
 
-<h2>Timeline</h2>
-{% if events %}
-    <table>
-        <thead>
-            <tr>
-                <th>When</th>
-                <th>Type</th>
-                <th>From</th>
-                <th>To</th>
-                <th>Who</th>
-                <th>Body</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for event in events %}
-                <tr>
-                    <td>{{ event.created_at|date:"Y-m-d H:i" }}</td>
-                    <td>{{ event.get_event_type_display }}</td>
-                    <td>{{ event.get_from_stage_display|default:"-" }}</td>
-                    <td>{{ event.get_to_stage_display|default:"-" }}</td>
-                    <td>{{ event.actor.username }}</td>
-                    <td>
-                        {% if event.recommendation %}
-                            <strong>Recommendation:</strong> {{ event.recommendation }}
-                            {% if event.body %}<br>{% endif %}
-                        {% endif %}
-                        {% if event.body %}
-                            {{ event.body|linebreaksbr }}
-                        {% elif not event.recommendation %}
-                            -
-                        {% endif %}
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No events recorded yet.</p>
-{% endif %}
+            {% if not application.job_opening.archived_at and user.role == "recruiter" %}
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <h3 class="text-sm font-semibold text-slate-900 mb-3">Assign interviewer</h3>
+                    <form method="post" action="{% url 'application_assign' application.pk %}" class="styled-form">
+                        {% csrf_token %}
+                        {{ assign_form.as_p }}
+                        <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-colors">Assign interviewer</button>
+                    </form>
+                </div>
+            {% endif %}
+        </section>
+
+        {% if not application.job_opening.archived_at and user.role == "interviewer" %}
+            <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+                <h2 class="text-base font-semibold text-slate-900 mb-4">Add feedback</h2>
+                <form method="post" action="{% url 'application_feedback' application.pk %}" class="styled-form">
+                    {% csrf_token %}
+                    {{ feedback_form.as_p }}
+                    <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-colors">Submit feedback</button>
+                </form>
+            </section>
+        {% endif %}
+    </aside>
+</div>
 {% endblock %}

@@ -3,70 +3,115 @@
 {% block title %}{{ opening.title }} - Hiring Pipeline{% endblock %}
 
 {% block content %}
-<h1>{{ opening.title }}</h1>
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 mb-6">
+    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ opening.title }}</h1>
+                {% if opening.status == "open" %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">{{ opening.get_status_display }}</span>
+                {% else %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">{{ opening.get_status_display }}</span>
+                {% endif %}
+                {% if opening.archived_at %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Archived</span>
+                {% endif %}
+            </div>
 
-<p>
-    <strong>Department:</strong> {{ opening.department|default:"-" }}<br>
-    <strong>Status:</strong> {{ opening.get_status_display }}<br>
-    <strong>Archived:</strong> {% if opening.archived_at %}{{ opening.archived_at|date:"Y-m-d H:i" }}{% else %}No{% endif %}
-</p>
+            <dl class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Department</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ opening.department|default:"-" }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ opening.get_status_display }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Archived</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{% if opening.archived_at %}{{ opening.archived_at|date:"Y-m-d H:i" }}{% else %}No{% endif %}</dd>
+                </div>
+            </dl>
 
-{% if opening.description %}
-    <p>{{ opening.description|linebreaksbr }}</p>
-{% endif %}
+            {% if opening.description %}
+                <div class="mt-5 pt-5 border-t border-slate-100 text-sm text-slate-700 leading-relaxed">
+                    {{ opening.description|linebreaksbr }}
+                </div>
+            {% endif %}
+        </div>
 
-{% if opening.archived_at %}
-    <p class="notice">This opening is archived and read-only.</p>
-    <div class="actions">
-        <form method="post" action="{% url 'opening_restore' opening.pk %}">
-            {% csrf_token %}
-            <button type="submit">Restore opening</button>
-        </form>
-        <a href="{% url 'opening_list' %}">Back to openings</a>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            {% if opening.archived_at %}
+                <form method="post" action="{% url 'opening_restore' opening.pk %}" class="inline m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm transition-colors">Restore opening</button>
+                </form>
+                <a href="{% url 'opening_list' %}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors">Back to openings</a>
+            {% else %}
+                {% if opening.status == "open" %}
+                    <a href="{% url 'application_create' opening.pk %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-colors">Add application</a>
+                {% endif %}
+                <a href="{% url 'opening_edit' opening.pk %}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors">Edit opening</a>
+                <form method="post" action="{% url 'opening_archive' opening.pk %}" class="inline m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-rose-700 border border-rose-300 hover:bg-rose-50 transition-colors">Archive opening</button>
+                </form>
+                <a href="{% url 'opening_list' %}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Back to openings</a>
+            {% endif %}
+        </div>
     </div>
-{% else %}
-    <div class="actions">
-        <a href="{% url 'opening_edit' opening.pk %}">Edit opening</a>
-        <form method="post" action="{% url 'opening_archive' opening.pk %}">
-            {% csrf_token %}
-            <button type="submit">Archive opening</button>
-        </form>
-        {% if opening.status == "open" %}
-            <a href="{% url 'application_create' opening.pk %}">Add application</a>
-        {% endif %}
-        <a href="{% url 'opening_list' %}">Back to openings</a>
-    </div>
-    {% if opening.status == "closed" %}
-        <p class="notice">This opening is closed and does not accept new applications.</p>
+
+    {% if opening.archived_at %}
+        <div class="mt-5 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm font-medium text-amber-900">
+            This opening is archived and read-only.
+        </div>
+    {% elif opening.status == "closed" %}
+        <div class="mt-5 rounded-lg bg-slate-100 border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700">
+            This opening is closed and does not accept new applications.
+        </div>
     {% endif %}
-{% endif %}
+</div>
 
-<h2>Applications</h2>
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-base font-semibold text-slate-900">Applications</h2>
+    </div>
 
-{% if applications %}
-    <table>
-        <thead>
-            <tr>
-                <th>Candidate</th>
-                <th>Email</th>
-                <th>Source</th>
-                <th>Stage</th>
-                <th>Stage entered</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for application in applications %}
-                <tr>
-                    <td><a href="{% url 'application_detail' application.pk %}">{{ application.candidate_name }}</a></td>
-                    <td>{{ application.email }}</td>
-                    <td>{{ application.get_source_display }}</td>
-                    <td>{{ application.get_stage_display }}</td>
-                    <td>{{ application.stage_entered_at|date:"Y-m-d" }}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No applications for this opening yet.</p>
-{% endif %}
+    {% if applications %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200">
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Candidate</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Email</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Source</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Stage</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Stage entered</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                    {% for application in applications %}
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="px-6 py-4 font-medium">
+                                <a href="{% url 'application_detail' application.pk %}" class="text-indigo-600 hover:text-indigo-800 hover:underline">{{ application.candidate_name }}</a>
+                            </td>
+                            <td class="px-6 py-4 text-slate-600">{{ application.email }}</td>
+                            <td class="px-6 py-4 text-slate-600">{{ application.get_source_display }}</td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if application.stage == 'applied' %}bg-sky-100 text-sky-800{% elif application.stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif application.stage == 'interview' %}bg-amber-100 text-amber-800{% elif application.stage == 'offer' %}bg-purple-100 text-purple-800{% elif application.stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                    {{ application.get_stage_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-slate-600 tabular-nums">{{ application.stage_entered_at|date:"Y-m-d" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="px-6 py-10 text-center text-sm text-slate-500">
+            No applications for this opening yet.
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

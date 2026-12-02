@@ -5,33 +5,48 @@
 {% endblock %}
 
 {% block content %}
-<h1>
-    {% if application %}
-        Edit Application: {{ application.candidate_name }}
-    {% else %}
-        New Application for {{ opening.title }}
-    {% endif %}
-</h1>
-
-{% if blocked_reason %}
-    <p class="notice error">{{ blocked_reason }}</p>
-    {% if application %}
-        <p><a href="{% url 'application_detail' application.pk %}">Back to application</a></p>
-    {% else %}
-        <p><a href="{% url 'opening_detail' opening.pk %}">Back to opening</a></p>
-    {% endif %}
-{% else %}
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <div class="actions">
-            <button type="submit">Save</button>
+<div class="max-w-2xl mx-auto">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
             {% if application %}
-                <a href="{% url 'application_detail' application.pk %}">Cancel</a>
+                Edit Application: {{ application.candidate_name }}
             {% else %}
-                <a href="{% url 'opening_detail' opening.pk %}">Cancel</a>
+                New Application for {{ opening.title }}
             {% endif %}
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+            {% if application %}Update candidate contact information and notes.{% else %}Add a candidate to this job opening.{% endif %}
+        </p>
+    </div>
+
+    {% if blocked_reason %}
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <div class="rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm font-medium text-rose-800">
+                {{ blocked_reason }}
+            </div>
+            <div>
+                {% if application %}
+                    <a href="{% url 'application_detail' application.pk %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors">Back to application</a>
+                {% else %}
+                    <a href="{% url 'opening_detail' opening.pk %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors">Back to opening</a>
+                {% endif %}
+            </div>
         </div>
-    </form>
-{% endif %}
+    {% else %}
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+            <form method="post" class="styled-form">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <div class="flex items-center gap-3 pt-4 mt-6 border-t border-slate-100">
+                    <button type="submit" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-colors">Save</button>
+                    {% if application %}
+                        <a href="{% url 'application_detail' application.pk %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors">Cancel</a>
+                    {% else %}
+                        <a href="{% url 'opening_detail' opening.pk %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors">Cancel</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

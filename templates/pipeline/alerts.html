@@ -3,38 +3,54 @@
 {% block title %}Stalled Alerts - Hiring Pipeline{% endblock %}
 
 {% block content %}
-<h1>Stalled Applications</h1>
-<p>Applications waiting in an active stage for more than {{ stall_days }} days.</p>
+<div class="mb-6">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Stalled Applications</h1>
+    <p class="text-sm text-slate-500 mt-1">Applications waiting in an active stage for more than {{ stall_days }} days.</p>
+</div>
 
-{% if applications %}
-    <table>
-        <thead>
-            <tr>
-                <th>Candidate</th>
-                <th>Opening</th>
-                <th>Stage</th>
-                <th>Stage entered</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for application in applications %}
-                <tr>
-                    <td><a href="{% url 'application_detail' application.pk %}">{{ application.candidate_name }}</a></td>
-                    <td><a href="{% url 'opening_detail' application.job_opening.pk %}">{{ application.job_opening.title }}</a></td>
-                    <td>{{ application.get_stage_display }}</td>
-                    <td>{{ application.stage_entered_at|date:"Y-m-d H:i" }}</td>
-                    <td>
-                        <form method="post" action="{% url 'alert_dismiss' application.pk %}">
-                            {% csrf_token %}
-                            <button type="submit">Dismiss</button>
-                        </form>
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No stalled applications right now.</p>
-{% endif %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    {% if applications %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200">
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Candidate</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Opening</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Stage</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Stage entered</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                    {% for application in applications %}
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="px-6 py-4 font-medium">
+                                <a href="{% url 'application_detail' application.pk %}" class="text-indigo-600 hover:text-indigo-800 hover:underline">{{ application.candidate_name }}</a>
+                            </td>
+                            <td class="px-6 py-4">
+                                <a href="{% url 'opening_detail' application.job_opening.pk %}" class="text-slate-700 hover:text-indigo-600 hover:underline">{{ application.job_opening.title }}</a>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if application.stage == 'applied' %}bg-sky-100 text-sky-800{% elif application.stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif application.stage == 'interview' %}bg-amber-100 text-amber-800{% elif application.stage == 'offer' %}bg-purple-100 text-purple-800{% elif application.stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                    {{ application.get_stage_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-slate-600 tabular-nums">{{ application.stage_entered_at|date:"Y-m-d H:i" }}</td>
+                            <td class="px-6 py-4 text-right">
+                                <form method="post" action="{% url 'alert_dismiss' application.pk %}" class="inline m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 shadow-xs transition-colors">Dismiss</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="px-6 py-10 text-center text-sm text-slate-500">
+            No stalled applications right now.
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

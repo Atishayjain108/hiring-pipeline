@@ -3,47 +3,81 @@
 {% block title %}Bulk Action Results - Hiring Pipeline{% endblock %}
 
 {% block content %}
-<h1>Bulk Action Results</h1>
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Bulk Action Results</h1>
+        <p class="text-sm text-slate-500 mt-1">Summary of per-application outcomes.</p>
+    </div>
+    <a href="{% url 'application_list' %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 shadow-xs transition-colors shrink-0">Back to applications</a>
+</div>
 
-<p>
-    <strong>Succeeded:</strong> {{ succeeded_count }} |
-    <strong>Refused:</strong> {{ refused_count }}
-</p>
+<div class="flex flex-wrap items-center gap-3 mb-6">
+    <div class="inline-flex items-center px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900">
+        <strong>Succeeded:</strong> {{ succeeded_count }}
+    </div>
+    <div class="inline-flex items-center px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-900">
+        <strong>Refused:</strong> {{ refused_count }}
+    </div>
+</div>
 
-{% if results %}
-    <table>
-        <thead>
-            <tr>
-                <th>Candidate</th>
-                <th>Outcome</th>
-                <th>From</th>
-                <th>To</th>
-                <th>Message</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for result in results %}
-                <tr>
-                    <td>
-                        {% if result.code != "not_found" %}
-                            <a href="{% url 'application_detail' result.application_id %}">{{ result.candidate_name }}</a>
-                        {% else %}
-                            Application #{{ result.application_id }}
-                        {% endif %}
-                    </td>
-                    <td>{% if result.ok %}Succeeded{% else %}Refused{% endif %}</td>
-                    <td>{{ result.from_stage|default:"-" }}</td>
-                    <td>{{ result.to_stage|default:"-" }}</td>
-                    <td>{{ result.message }}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No applications were selected.</p>
-{% endif %}
-
-<div class="actions">
-    <a href="{% url 'application_list' %}">Back to applications</a>
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    {% if results %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200">
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Candidate</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Outcome</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">From</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">To</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Message</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                    {% for result in results %}
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="px-6 py-4 font-medium">
+                                {% if result.code != "not_found" %}
+                                    <a href="{% url 'application_detail' result.application_id %}" class="text-indigo-600 hover:text-indigo-800 hover:underline">{{ result.candidate_name }}</a>
+                                {% else %}
+                                    <span class="text-slate-700">Application #{{ result.application_id }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if result.ok %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Succeeded</span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Refused</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if result.from_stage %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if result.from_stage == 'applied' %}bg-sky-100 text-sky-800{% elif result.from_stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif result.from_stage == 'interview' %}bg-amber-100 text-amber-800{% elif result.from_stage == 'offer' %}bg-purple-100 text-purple-800{% elif result.from_stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                        {{ result.from_stage }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-slate-400">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if result.to_stage %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if result.to_stage == 'applied' %}bg-sky-100 text-sky-800{% elif result.to_stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif result.to_stage == 'interview' %}bg-amber-100 text-amber-800{% elif result.to_stage == 'offer' %}bg-purple-100 text-purple-800{% elif result.to_stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                        {{ result.to_stage }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-slate-400">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-slate-600">{{ result.message }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="px-6 py-10 text-center text-sm text-slate-500">
+            No applications were selected.
+        </div>
+    {% endif %}
 </div>
 {% endblock %}

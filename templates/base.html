@@ -2,202 +2,167 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Hiring Pipeline{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
     <style>
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            line-height: 1.5;
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 1rem;
-            color: #1f2937;
-        }
-        nav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid #d1d5db;
-            padding-bottom: 0.75rem;
-            margin-bottom: 1.5rem;
-            gap: 1rem;
-        }
-        nav .nav-links,
-        nav .nav-user {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-        nav form {
-            display: inline;
-            margin: 0;
-        }
-        .messages {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 1rem 0;
-        }
-        .messages li,
-        .notice {
-            padding: 0.65rem 0.9rem;
-            border: 1px solid #d1d5db;
-            background: #f9fafb;
-            margin-bottom: 0.5rem;
-        }
-        .messages li.error,
-        .notice.error {
-            border-color: #fca5a5;
-            background: #fef2f2;
-            color: #991b1b;
-        }
-        .messages li.success {
-            border-color: #86efac;
-            background: #f0fdf4;
-            color: #166534;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-        }
-        th, td {
-            text-align: left;
-            padding: 0.5rem;
-            border-bottom: 1px solid #e5e7eb;
-        }
-        .actions {
-            display: flex;
-            gap: 0.75rem;
-            align-items: center;
-            margin: 1rem 0;
-        }
-        .actions form {
-            display: inline;
-            margin: 0;
-        }
-        .errorlist {
-            color: #991b1b;
-        }
-        .badge {
-            display: inline-block;
-            padding: 0.1rem 0.45rem;
-            border-radius: 9999px;
-            background: #e5e7eb;
-            color: #111827;
-            font-size: 0.85em;
-            font-weight: 600;
-        }
-        .filter-form {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            align-items: end;
+        /* Style Django's {{ form.as_p }} fields consistently without modifying forms.py. */
+        .styled-form p {
             margin-bottom: 1rem;
         }
-        .filter-form label {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-            font-size: 0.9em;
+        .styled-form label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #334155;
+            margin-bottom: 0.375rem;
         }
-        .pagination {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-            margin-top: 1rem;
+        .styled-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+        .styled-form select,
+        .styled-form textarea {
+            display: block;
+            width: 100%;
+            border-radius: 0.5rem;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: #0f172a;
+            box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+            transition: border-color 150ms ease, box-shadow 150ms ease;
         }
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1rem;
-            margin: 1rem 0 1.5rem 0;
+        .styled-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus,
+        .styled-form select:focus,
+        .styled-form textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgb(99 102 241 / 0.15);
         }
-        .card {
-            border: 1px solid #d1d5db;
-            padding: 0.9rem 1rem;
-            background: #f9fafb;
+        .styled-form .helptext {
+            display: block;
+            margin-top: 0.375rem;
+            font-size: 0.75rem;
+            color: #64748b;
         }
-        .card-label {
-            font-size: 0.9em;
-            color: #4b5563;
-        }
-        .card-value {
-            font-size: 1.8em;
-            font-weight: 700;
-            margin-top: 0.25rem;
-        }
-        .dashboard-tables {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-        .bar-row {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 0.4rem;
-        }
-        .bar-label {
-            width: 6.5rem;
-            font-size: 0.9em;
-            flex-shrink: 0;
-        }
-        .bar-track {
-            flex: 1;
-            background: #f3f4f6;
-            height: 1.1rem;
-        }
-        .bar-fill {
-            background: #3b82f6;
-            height: 100%;
-        }
-        .bar-count {
-            width: 2.5rem;
-            text-align: right;
-            font-size: 0.9em;
-            flex-shrink: 0;
+        .errorlist {
+            list-style: none;
+            padding: 0;
+            margin: 0.375rem 0 0 0;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: #be123c;
         }
     </style>
 </head>
-<body>
-    <nav>
-        <div class="nav-links">
-            <strong>Hiring Pipeline</strong>
-            {% if user.is_authenticated %}
-                {% if user.role == "recruiter" %}
-                    <a href="{% url 'dashboard' %}">Dashboard</a>
-                    <a href="{% url 'opening_list' %}">Openings</a>
-                    <a href="{% url 'opening_create' %}">New Opening</a>
-                    <a href="{% url 'application_list' %}">Applications</a>
-                    <a href="{% url 'alerts' %}">Alerts <span class="badge">{{ alert_count }}</span></a>
-                {% else %}
-                    <a href="{% url 'my_panel' %}">My Panel</a>
+<body class="{% block body_class %}bg-slate-50{% endblock %} text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+    <header class="bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-30">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-6 min-w-0">
+                <a href="{% if user.is_authenticated and user.role == 'recruiter' %}{% url 'dashboard' %}{% elif user.is_authenticated %}{% url 'my_panel' %}{% else %}{% url 'login' %}{% endif %}" class="flex items-center gap-2.5 text-white font-semibold tracking-tight shrink-0 hover:text-indigo-300 transition-colors">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white shadow-sm shadow-indigo-500/40">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </span>
+                    <span class="text-base font-bold">Hiring Pipeline</span>
+                </a>
+
+                {% if user.is_authenticated %}
+                    {% with url_name=request.resolver_match.url_name %}
+                        <div class="hidden md:flex items-center gap-1">
+                            {% if user.role == "recruiter" %}
+                                <a href="{% url 'dashboard' %}" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors {% if url_name == 'dashboard' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white hover:bg-slate-900{% endif %}">Dashboard</a>
+                                <a href="{% url 'opening_list' %}" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors {% if url_name == 'opening_list' or url_name == 'opening_detail' or url_name == 'opening_edit' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white hover:bg-slate-900{% endif %}">Openings</a>
+                                <a href="{% url 'opening_create' %}" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors {% if url_name == 'opening_create' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white hover:bg-slate-900{% endif %}">New Opening</a>
+                                <a href="{% url 'application_list' %}" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors {% if url_name == 'application_list' or url_name == 'application_detail' or url_name == 'application_edit' or url_name == 'application_create' or url_name == 'bulk_action' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white hover:bg-slate-900{% endif %}">Applications</a>
+                                <a href="{% url 'alerts' %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors {% if url_name == 'alerts' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white hover:bg-slate-900{% endif %}">
+                                    <span>Alerts</span>
+                                    {% if alert_count > 0 %}
+                                        <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500 text-white shadow-sm shadow-rose-500/60 ring-1 ring-rose-400/50">{{ alert_count }}</span>
+                                    {% else %}
+                                        <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-400">{{ alert_count }}</span>
+                                    {% endif %}
+                                </a>
+                            {% else %}
+                                <a href="{% url 'my_panel' %}" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors {% if url_name == 'my_panel' or url_name == 'application_detail' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white hover:bg-slate-900{% endif %}">My Panel</a>
+                            {% endif %}
+                        </div>
+                    {% endwith %}
                 {% endif %}
-            {% endif %}
-        </div>
-        <div class="nav-user">
-            {% if user.is_authenticated %}
-                <span>{{ user.username }} ({{ user.get_role_display }})</span>
-                <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <button type="submit">Log out</button>
-                </form>
-            {% else %}
-                <a href="{% url 'login' %}">Log in</a>
-            {% endif %}
-        </div>
-    </nav>
+            </div>
 
-    {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
-            {% endfor %}
-        </ul>
-    {% endif %}
+            <div class="flex items-center gap-3 shrink-0">
+                {% if user.is_authenticated %}
+                    <div class="hidden sm:flex items-center gap-2 text-sm">
+                        <span class="text-slate-300 truncate max-w-[200px]">{{ user.username }}</span>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700">{{ user.get_role_display }}</span>
+                    </div>
+                    <form method="post" action="{% url 'logout' %}" class="inline m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 hover:text-white transition-colors">Log out</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition-colors">Log in</a>
+                {% endif %}
+            </div>
+        </nav>
 
-    <main>
+        {% if user.is_authenticated %}
+            {% with url_name=request.resolver_match.url_name %}
+                <div class="md:hidden border-t border-slate-800 px-4 py-2 flex flex-wrap gap-1.5">
+                    {% if user.role == "recruiter" %}
+                        <a href="{% url 'dashboard' %}" class="px-2.5 py-1 rounded-md text-xs font-medium {% if url_name == 'dashboard' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white{% endif %}">Dashboard</a>
+                        <a href="{% url 'opening_list' %}" class="px-2.5 py-1 rounded-md text-xs font-medium {% if url_name == 'opening_list' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white{% endif %}">Openings</a>
+                        <a href="{% url 'opening_create' %}" class="px-2.5 py-1 rounded-md text-xs font-medium {% if url_name == 'opening_create' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white{% endif %}">New Opening</a>
+                        <a href="{% url 'application_list' %}" class="px-2.5 py-1 rounded-md text-xs font-medium {% if url_name == 'application_list' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white{% endif %}">Applications</a>
+                        <a href="{% url 'alerts' %}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium {% if url_name == 'alerts' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white{% endif %}">
+                            Alerts
+                            {% if alert_count > 0 %}
+                                <span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500 text-white">{{ alert_count }}</span>
+                            {% else %}
+                                <span class="px-1.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400">{{ alert_count }}</span>
+                            {% endif %}
+                        </a>
+                    {% else %}
+                        <a href="{% url 'my_panel' %}" class="px-2.5 py-1 rounded-md text-xs font-medium {% if url_name == 'my_panel' %}bg-slate-800 text-white{% else %}text-slate-300 hover:text-white{% endif %}">My Panel</a>
+                    {% endif %}
+                </div>
+            {% endwith %}
+        {% endif %}
+    </header>
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% if messages %}
+            <ul class="space-y-2.5 mb-6" role="status">
+                {% for message in messages %}
+                    <li class="rounded-xl border px-4 py-3 text-sm font-medium shadow-xs {% if 'success' in message.tags %}bg-emerald-50 border-emerald-200 text-emerald-900{% elif 'error' in message.tags %}bg-rose-50 border-rose-200 text-rose-900{% elif 'warning' in message.tags %}bg-amber-50 border-amber-200 text-amber-900{% else %}bg-indigo-50 border-indigo-200 text-indigo-900{% endif %}">
+                        {{ message }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
         {% block content %}{% endblock %}
     </main>
+
+    {% block extra_scripts %}{% endblock %}
 </body>
 </html>
