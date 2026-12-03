@@ -2,59 +2,112 @@
 
 {% block title %}Log in - Hiring Pipeline{% endblock %}
 
-{% block body_class %}bg-slate-100 dark:bg-slate-950{% endblock %}
+{% block extra_head %}
+<style>
+    .login-dot-grid {
+        background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+        background-size: 20px 20px;
+    }
+    html.dark .login-dot-grid {
+        background-image: radial-gradient(#27272a 1px, transparent 1px);
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="max-w-md mx-auto mt-8 sm:mt-14">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg overflow-hidden">
-        <div class="bg-slate-950 px-6 py-6 border-b border-slate-800">
-            <h1 class="text-xl font-bold text-white tracking-tight">Log in</h1>
-            <p class="text-sm text-slate-400 mt-1">Sign in to access the Hiring Pipeline workspace.</p>
+<div class="login-dot-grid flex-1 flex flex-col items-center justify-center px-4 py-12 relative">
+    <button
+        type="button"
+        data-theme-toggle
+        aria-label="Toggle dark mode"
+        title="Toggle dark mode"
+        class="fixed top-4 right-4 z-30 inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/90 dark:bg-[#111113]/90 backdrop-blur text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700 shadow-xs transition-colors"
+    >
+        <svg class="w-4 h-4 hidden dark:block text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+        <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+    </button>
+
+    <div class="w-full max-w-md bg-white dark:bg-[#111113] rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xl shadow-zinc-950/5 dark:shadow-black/50 overflow-hidden">
+        <div class="px-7 pt-7 pb-5 border-b border-zinc-100 dark:border-zinc-800/80">
+            <div class="flex items-center justify-between mb-5">
+                <div class="inline-flex items-center gap-2.5">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 shadow-xs">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </span>
+                    <span class="font-display text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Hiring Pipeline</span>
+                </div>
+                <span class="font-mono text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-700/80">ATS</span>
+            </div>
+
+            <h1 class="font-display text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">Welcome back</h1>
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Sign in to your recruiting &amp; interview workspace.</p>
         </div>
 
-        <form method="post" class="p-6 space-y-5">
+        <form method="post" class="p-7 space-y-5">
             {% csrf_token %}
 
             {% if form.non_field_errors %}
-                <div class="rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 px-3.5 py-2.5 text-sm text-rose-800 dark:text-rose-200">
+                <div class="rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/20 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-300">
                     {{ form.non_field_errors }}
                 </div>
             {% endif %}
 
             <div>
-                <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Email</label>
+                <label for="{{ form.username.id_for_label }}" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Email</label>
                 <input
                     type="text"
                     name="{{ form.username.html_name }}"
                     id="{{ form.username.id_for_label }}"
                     value="{{ form.username.value|default_if_none:'' }}"
                     autocomplete="username"
+                    placeholder="you@company.com"
                     required
                     autofocus
-                    class="block w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20"
+                    class="block w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-zinc-900 focus:border-zinc-400 dark:focus:border-zinc-600 focus:outline-none focus:ring-4 focus:ring-zinc-900/5 dark:focus:ring-zinc-100/10 transition-all"
                 >
                 {{ form.username.errors }}
             </div>
 
             <div>
-                <label for="{{ form.password.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+                <label for="{{ form.password.id_for_label }}" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Password</label>
                 <input
                     type="password"
                     name="{{ form.password.html_name }}"
                     id="{{ form.password.id_for_label }}"
                     autocomplete="current-password"
+                    placeholder="••••••••"
                     required
-                    class="block w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20"
+                    class="block w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-zinc-900 focus:border-zinc-400 dark:focus:border-zinc-600 focus:outline-none focus:ring-4 focus:ring-zinc-900/5 dark:focus:ring-zinc-100/10 transition-all"
                 >
                 {{ form.password.errors }}
             </div>
 
             <input type="hidden" name="next" value="{{ next }}">
 
-            <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/30 shadow-sm transition-all duration-150 hover:-translate-y-0.5">
+            <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white shadow-sm transition-all duration-150 hover:-translate-y-0.5">
                 Log in
             </button>
         </form>
+
+        <div class="px-7 py-4 bg-zinc-50/80 dark:bg-zinc-900/50 border-t border-zinc-100 dark:border-zinc-800/80">
+            <div class="flex items-start gap-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <span class="font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 shrink-0 mt-0.5">Demo Access</span>
+                <p class="leading-relaxed">Use your assigned recruiter or interviewer email credentials to access the workspace.</p>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

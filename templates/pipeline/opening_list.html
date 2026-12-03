@@ -5,68 +5,87 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Job Openings</h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Manage open, closed, and archived roles.</p>
+        <h1 class="font-display text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">Job Openings</h1>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Manage open, closed, and archived roles.</p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="flex flex-wrap items-center gap-2.5">
         {% if show_archived %}
-            <a href="{% url 'opening_list' %}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs transition-colors">Hide archived</a>
+            <a href="{% url 'opening_list' %}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#111113] text-zinc-700 dark:text-zinc-200 border border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-900 shadow-xs transition-colors">Hide archived</a>
         {% else %}
-            <a href="{% url 'opening_list' %}?show_archived=1" class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs transition-colors">Show archived</a>
+            <a href="{% url 'opening_list' %}?show_archived=1" class="inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-[#111113] text-zinc-700 dark:text-zinc-200 border border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-900 shadow-xs transition-colors">Show archived</a>
         {% endif %}
-        <a href="{% url 'opening_create' %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-all duration-150 hover:-translate-y-0.5">New Opening</a>
+        <a href="{% url 'opening_create' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white shadow-sm transition-all duration-150 hover:-translate-y-0.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            New Opening
+        </a>
     </div>
 </div>
 
-<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+<div class="bg-white dark:bg-[#111113] rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs overflow-hidden">
     {% if openings %}
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Title</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Department</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Status</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Archived</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Created</th>
+                    <tr class="bg-zinc-50/70 dark:bg-zinc-900/40 border-b border-zinc-200/80 dark:border-zinc-800/80">
+                        <th class="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Title</th>
+                        <th class="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Department</th>
+                        <th class="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Status</th>
+                        <th class="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Archived</th>
+                        <th class="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Created</th>
+                        <th class="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 text-right"><span class="sr-only">Open</span></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                <tbody class="divide-y divide-zinc-200/70 dark:divide-zinc-800/70 text-sm">
                     {% for opening in openings %}
-                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
-                            <td class="px-6 py-4 font-medium">
-                                <a href="{% url 'opening_detail' opening.pk %}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:underline">{{ opening.title }}</a>
+                        <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-900/60 transition-colors group">
+                            <td class="px-5 py-3.5 font-medium">
+                                <a href="{% url 'opening_detail' opening.pk %}" class="text-zinc-900 dark:text-zinc-100 group-hover:text-zinc-950 dark:group-hover:text-white hover:underline">{{ opening.title }}</a>
                             </td>
-                            <td class="px-6 py-4 text-slate-600 dark:text-slate-300">
+                            <td class="px-5 py-3.5 text-zinc-600 dark:text-zinc-300">
                                 {% if opening.department %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">{{ opening.department }}</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-100 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 border border-zinc-200/60 dark:border-zinc-700/60">{{ opening.department }}</span>
                                 {% else %}
-                                    <span class="text-slate-400 dark:text-slate-500">-</span>
+                                    <span class="text-zinc-400 dark:text-zinc-600">-</span>
                                 {% endif %}
                             </td>
-                            <td class="px-6 py-4">
+                            <td class="px-5 py-3.5">
                                 {% if opening.status == "open" %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">{{ opening.get_status_display }}</span>
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                        {{ opening.get_status_display }}
+                                    </span>
                                 {% else %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">{{ opening.get_status_display }}</span>
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-700 border border-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+                                        {{ opening.get_status_display }}
+                                    </span>
                                 {% endif %}
                             </td>
-                            <td class="px-6 py-4 text-slate-600 dark:text-slate-400">
+                            <td class="px-5 py-3.5">
                                 {% if opening.archived_at %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">Yes ({{ opening.archived_at|date:"Y-m-d" }})</span>
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/80 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/20">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                        <span class="font-mono text-[11px] tabular-nums">{{ opening.archived_at|date:"Y-m-d" }}</span>
+                                    </span>
                                 {% else %}
-                                    <span class="text-slate-400 dark:text-slate-500">No</span>
+                                    <span class="text-xs text-zinc-400 dark:text-zinc-500">No</span>
                                 {% endif %}
                             </td>
-                            <td class="px-6 py-4 text-slate-600 dark:text-slate-400 tabular-nums">{{ opening.created_at|date:"Y-m-d" }}</td>
+                            <td class="px-5 py-3.5 font-mono text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">{{ opening.created_at|date:"Y-m-d" }}</td>
+                            <td class="px-5 py-3.5 text-right">
+                                <a href="{% url 'opening_detail' opening.pk %}" class="text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 transition-colors" aria-label="View {{ opening.title }}">&rsaquo;</a>
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
     {% else %}
-        <div class="px-6 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+        <div class="px-6 py-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
             No job openings found.
         </div>
     {% endif %}

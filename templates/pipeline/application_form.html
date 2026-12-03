@@ -5,48 +5,118 @@
 {% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto">
+<div class="max-w-3xl mx-auto">
     <div class="mb-6">
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+        <div class="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 mb-2">
+            <a href="{% url 'opening_detail' opening.pk %}" class="hover:text-zinc-900 dark:hover:text-white transition-colors">{{ opening.title }}</a>
+            <span>/</span>
+            <span class="text-zinc-700 dark:text-zinc-300">{% if application %}Edit Application{% else %}New Application{% endif %}</span>
+        </div>
+        <h1 class="font-display text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
             {% if application %}
                 Edit Application: {{ application.candidate_name }}
             {% else %}
                 New Application for {{ opening.title }}
             {% endif %}
         </h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+        <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
             {% if application %}Update candidate contact information and notes.{% else %}Add a candidate to this job opening.{% endif %}
         </p>
     </div>
 
     {% if blocked_reason %}
-        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-4">
-            <div class="rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 px-4 py-3 text-sm font-medium text-rose-800 dark:text-rose-200">
+        <div class="bg-white dark:bg-[#111113] rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs p-6 space-y-4">
+            <div class="rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/20 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300">
                 {{ blocked_reason }}
             </div>
             <div>
                 {% if application %}
-                    <a href="{% url 'application_detail' application.pk %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Back to application</a>
+                    <a href="{% url 'application_detail' application.pk %}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">Back to application</a>
                 {% else %}
-                    <a href="{% url 'opening_detail' opening.pk %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Back to opening</a>
+                    <a href="{% url 'opening_detail' opening.pk %}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">Back to opening</a>
                 {% endif %}
             </div>
         </div>
     {% else %}
-        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
-            <form method="post" class="styled-form">
-                {% csrf_token %}
-                {{ form.as_p }}
-                <div class="flex items-center gap-3 pt-4 mt-6 border-t border-slate-100 dark:border-slate-800">
-                    <button type="submit" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-all duration-150 hover:-translate-y-0.5">Save</button>
-                    {% if application %}
-                        <a href="{% url 'application_detail' application.pk %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancel</a>
-                    {% else %}
-                        <a href="{% url 'opening_detail' opening.pk %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancel</a>
-                    {% endif %}
+        <form method="post" class="bg-white dark:bg-[#111113] rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs overflow-hidden">
+            {% csrf_token %}
+
+            <div class="p-6 space-y-5">
+                {% if form.non_field_errors %}
+                    <div class="rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/20 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="{{ form.candidate_name.id_for_label }}" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Candidate name</label>
+                        <input
+                            type="text"
+                            name="{{ form.candidate_name.html_name }}"
+                            id="{{ form.candidate_name.id_for_label }}"
+                            value="{{ form.candidate_name.value|default_if_none:'' }}"
+                            maxlength="200"
+                            placeholder="Ada Lovelace"
+                            required
+                            class="block w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900 px-3.5 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-zinc-900 focus:border-zinc-400 dark:focus:border-zinc-600 focus:outline-none focus:ring-4 focus:ring-zinc-900/5 dark:focus:ring-zinc-100/10 transition-all"
+                        >
+                        {{ form.candidate_name.errors }}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.email.id_for_label }}" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Email</label>
+                        <input
+                            type="email"
+                            name="{{ form.email.html_name }}"
+                            id="{{ form.email.id_for_label }}"
+                            value="{{ form.email.value|default_if_none:'' }}"
+                            placeholder="ada@example.com"
+                            required
+                            class="block w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900 px-3.5 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-zinc-900 focus:border-zinc-400 dark:focus:border-zinc-600 focus:outline-none focus:ring-4 focus:ring-zinc-900/5 dark:focus:ring-zinc-100/10 transition-all"
+                        >
+                        {{ form.email.errors }}
+                    </div>
                 </div>
-            </form>
-        </div>
+
+                <div class="sm:max-w-xs">
+                    <label for="{{ form.source.id_for_label }}" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Source</label>
+                    <select
+                        name="{{ form.source.html_name }}"
+                        id="{{ form.source.id_for_label }}"
+                        class="block w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900 px-3.5 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:bg-white dark:focus:bg-zinc-900 focus:border-zinc-400 dark:focus:border-zinc-600 focus:outline-none focus:ring-4 focus:ring-zinc-900/5 dark:focus:ring-zinc-100/10 transition-all"
+                    >
+                        {% with current_source=form.source.value|default_if_none:"other"|stringformat:"s" %}
+                            {% for val, label in form.source.field.choices %}
+                                <option value="{{ val }}"{% if val|stringformat:"s" == current_source %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        {% endwith %}
+                    </select>
+                    {{ form.source.errors }}
+                </div>
+
+                <div>
+                    <label for="{{ form.notes.id_for_label }}" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Notes</label>
+                    <textarea
+                        name="{{ form.notes.html_name }}"
+                        id="{{ form.notes.id_for_label }}"
+                        rows="4"
+                        placeholder="Recruiter screening notes, portfolio links, or referral context..."
+                        class="block w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-zinc-900 focus:border-zinc-400 dark:focus:border-zinc-600 focus:outline-none focus:ring-4 focus:ring-zinc-900/5 dark:focus:ring-zinc-100/10 transition-all"
+                    >{{ form.notes.value|default_if_none:'' }}</textarea>
+                    {{ form.notes.errors }}
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-zinc-50/80 dark:bg-zinc-900/60 border-t border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-end gap-2.5">
+                {% if application %}
+                    <a href="{% url 'application_detail' application.pk %}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">Cancel</a>
+                {% else %}
+                    <a href="{% url 'opening_detail' opening.pk %}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">Cancel</a>
+                {% endif %}
+                <button type="submit" class="inline-flex items-center px-4 py-2 rounded-lg text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white shadow-sm transition-all duration-150 hover:-translate-y-0.5">Save</button>
+            </div>
+        </form>
     {% endif %}
 </div>
 {% endblock %}
