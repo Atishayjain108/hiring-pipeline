@@ -5,61 +5,61 @@
 {% block content %}
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
     <div class="lg:col-span-2 space-y-6">
-        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-5 border-b border-slate-100">
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-start gap-4">
-                    <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-indigo-100 text-indigo-700 font-bold text-lg shrink-0 ring-2 ring-indigo-200/70" aria-hidden="true">{{ application.candidate_name|slice:":1"|upper }}</span>
+                    <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-200 font-bold text-lg shrink-0 ring-2 ring-indigo-200/70 dark:ring-indigo-700/60" aria-hidden="true">{{ application.candidate_name|slice:":1"|upper }}</span>
                     <div>
                         <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ application.candidate_name }}</h1>
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if application.stage == 'applied' %}bg-sky-100 text-sky-800{% elif application.stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif application.stage == 'interview' %}bg-amber-100 text-amber-800{% elif application.stage == 'offer' %}bg-purple-100 text-purple-800{% elif application.stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{{ application.candidate_name }}</h1>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if application.stage == 'applied' %}bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200{% elif application.stage == 'screening' %}bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200{% elif application.stage == 'interview' %}bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200{% elif application.stage == 'offer' %}bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200{% elif application.stage == 'hired' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200{% else %}bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200{% endif %}">
                                 {{ application.get_stage_display }}
                             </span>
                             {% if application.rejected_from_stage %}
-                                <span class="text-xs font-medium text-slate-500">(from {{ application.get_rejected_from_stage_display }})</span>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">(from {{ application.get_rejected_from_stage_display }})</span>
                             {% endif %}
                         </div>
-                        <p class="text-sm text-slate-600 mt-1.5">{{ application.email }}</p>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">{{ application.email }}</p>
                     </div>
                 </div>
 
                 {% if not application.job_opening.archived_at and user.role == "recruiter" %}
-                    <a href="{% url 'application_edit' application.pk %}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 shadow-xs transition-colors shrink-0">Edit application</a>
+                    <a href="{% url 'application_edit' application.pk %}" class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-xs transition-colors shrink-0">Edit application</a>
                 {% endif %}
             </div>
 
             {% if application.stage == "rejected" %}
-                <div class="mt-5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 flex items-center gap-3 text-sm text-rose-900">
-                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-rose-100 text-rose-700 font-bold text-xs shrink-0" aria-hidden="true">&times;</span>
+                <div class="mt-5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 px-4 py-3 flex items-center gap-3 text-sm text-rose-900 dark:text-rose-200">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-rose-100 dark:bg-rose-900 text-rose-700 dark:text-rose-200 font-bold text-xs shrink-0" aria-hidden="true">&times;</span>
                     <div>
                         <span class="font-semibold">Application rejected</span>
                         {% if application.rejected_from_stage %}
-                            <span class="text-rose-700">from the <strong>{{ application.get_rejected_from_stage_display }}</strong> stage.</span>
+                            <span class="text-rose-700 dark:text-rose-300">from the <strong>{{ application.get_rejected_from_stage_display }}</strong> stage.</span>
                         {% endif %}
                     </div>
                 </div>
             {% endif %}
 
             {% if stage_steps %}
-                <div class="py-5 border-b border-slate-100 overflow-x-auto">
+                <div class="py-5 border-b border-slate-100 dark:border-slate-800 overflow-x-auto">
                     <ol class="flex items-center justify-between min-w-[460px] gap-2" aria-label="Pipeline progress">
                         {% for step in stage_steps %}
-                            <li class="flex-1 flex items-center {% if not forloop.last %}after:content-[''] after:flex-1 after:h-0.5 after:mx-2 {% if step.status == 'completed' %}after:bg-emerald-500{% else %}after:bg-slate-200{% endif %}{% endif %}">
+                            <li class="flex-1 flex items-center {% if not forloop.last %}after:content-[''] after:flex-1 after:h-0.5 after:mx-2 {% if step.status == 'completed' %}after:bg-emerald-500{% else %}after:bg-slate-200 dark:after:bg-slate-700{% endif %}{% endif %}">
                                 <div class="flex items-center gap-2 shrink-0">
                                     {% if step.status == "completed" %}
                                         <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-xs">
                                             <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg>
                                         </span>
-                                        <span class="text-xs font-semibold text-slate-800">{{ step.label }}</span>
+                                        <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">{{ step.label }}</span>
                                     {% elif step.status == "current" %}
-                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold text-white {% if application.stage == 'hired' %}bg-emerald-600 ring-4 ring-emerald-100{% else %}bg-indigo-600 ring-4 ring-indigo-100{% endif %}">{{ forloop.counter }}</span>
-                                        <span class="text-xs font-bold {% if application.stage == 'hired' %}text-emerald-700{% else %}text-indigo-700{% endif %}">{{ step.label }}</span>
+                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold text-white {% if application.stage == 'hired' %}bg-emerald-600 ring-4 ring-emerald-100 dark:ring-emerald-900/60{% else %}bg-indigo-600 ring-4 ring-indigo-100 dark:ring-indigo-900/60{% endif %}">{{ forloop.counter }}</span>
+                                        <span class="text-xs font-bold {% if application.stage == 'hired' %}text-emerald-700 dark:text-emerald-300{% else %}text-indigo-700 dark:text-indigo-300{% endif %}">{{ step.label }}</span>
                                     {% elif step.status == "rejected_at" %}
-                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-rose-600 text-white text-xs font-bold ring-4 ring-rose-100">&times;</span>
-                                        <span class="text-xs font-bold text-rose-700">{{ step.label }}</span>
+                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-rose-600 text-white text-xs font-bold ring-4 ring-rose-100 dark:ring-rose-900/60">&times;</span>
+                                        <span class="text-xs font-bold text-rose-700 dark:text-rose-300">{{ step.label }}</span>
                                     {% else %}
-                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-slate-400 border border-slate-200 text-xs font-medium">{{ forloop.counter }}</span>
-                                        <span class="text-xs font-medium text-slate-400">{{ step.label }}</span>
+                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700 text-xs font-medium">{{ forloop.counter }}</span>
+                                        <span class="text-xs font-medium text-slate-400 dark:text-slate-500">{{ step.label }}</span>
                                     {% endif %}
                                 </div>
                             </li>
@@ -70,52 +70,52 @@
 
             <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 py-5 text-sm">
                 <div>
-                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Opening</dt>
-                    <dd class="mt-1 font-medium text-slate-900">
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Opening</dt>
+                    <dd class="mt-1 font-medium text-slate-900 dark:text-slate-100">
                         {% if user.role == "recruiter" %}
-                            <a href="{% url 'opening_detail' application.job_opening.pk %}" class="text-indigo-600 hover:text-indigo-800 hover:underline">{{ application.job_opening.title }}</a>
+                            <a href="{% url 'opening_detail' application.job_opening.pk %}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:underline">{{ application.job_opening.title }}</a>
                         {% else %}
                             {{ application.job_opening.title }}
                         {% endif %}
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Source</dt>
-                    <dd class="mt-1 font-medium text-slate-900">{{ application.get_source_display }}</dd>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Source</dt>
+                    <dd class="mt-1 font-medium text-slate-900 dark:text-slate-100">{{ application.get_source_display }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Stage entered</dt>
-                    <dd class="mt-1 font-medium text-slate-900 tabular-nums">{{ application.stage_entered_at|date:"Y-m-d H:i" }}</dd>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Stage entered</dt>
+                    <dd class="mt-1 font-medium text-slate-900 dark:text-slate-100 tabular-nums">{{ application.stage_entered_at|date:"Y-m-d H:i" }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Created</dt>
-                    <dd class="mt-1 text-slate-700 tabular-nums">{{ application.created_at|date:"Y-m-d H:i" }}</dd>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Created</dt>
+                    <dd class="mt-1 text-slate-700 dark:text-slate-300 tabular-nums">{{ application.created_at|date:"Y-m-d H:i" }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Updated</dt>
-                    <dd class="mt-1 text-slate-700 tabular-nums">{{ application.updated_at|date:"Y-m-d H:i" }}</dd>
+                    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Updated</dt>
+                    <dd class="mt-1 text-slate-700 dark:text-slate-300 tabular-nums">{{ application.updated_at|date:"Y-m-d H:i" }}</dd>
                 </div>
             </dl>
 
             {% if application.notes %}
-                <div class="pt-5 border-t border-slate-100">
-                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Notes</h2>
-                    <p class="text-sm text-slate-700 leading-relaxed">{{ application.notes|linebreaksbr }}</p>
+                <div class="pt-5 border-t border-slate-100 dark:border-slate-800">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Notes</h2>
+                    <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{{ application.notes|linebreaksbr }}</p>
                 </div>
             {% endif %}
 
             {% if application.job_opening.archived_at %}
-                <div class="mt-5 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm font-medium text-amber-900">
+                <div class="mt-5 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 px-4 py-3 text-sm font-medium text-amber-900 dark:text-amber-200">
                     This opening is archived and read-only.
                 </div>
             {% elif user.role == "recruiter" %}
-                <div class="mt-5 pt-5 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                <div class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-3">
                     {% if next_stage %}
                         <form method="post" action="{% url 'application_move' application.pk %}" class="inline m-0">
                             {% csrf_token %}
                             <input type="hidden" name="target_stage" value="{{ next_stage }}">
                             <input type="hidden" name="expected_stage" value="{{ application.stage }}">
-                            <button type="submit" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-colors">Advance to {{ next_stage_label }}</button>
+                            <button type="submit" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-all duration-150 hover:-translate-y-0.5">Advance to {{ next_stage_label }}</button>
                         </form>
                     {% endif %}
 
@@ -123,63 +123,63 @@
                         <form method="post" action="{% url 'application_reject' application.pk %}" class="inline m-0">
                             {% csrf_token %}
                             <input type="hidden" name="expected_stage" value="{{ application.stage }}">
-                            <button type="submit" onclick="return confirm('Are you sure you want to reject this application?');" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-white text-rose-700 border border-rose-300 hover:bg-rose-50 transition-colors">Reject</button>
+                            <button type="submit" onclick="return confirm('Are you sure you want to reject this application?');" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors">Reject</button>
                         </form>
                     {% else %}
                         <form method="post" action="{% url 'application_reinstate' application.pk %}" class="inline m-0">
                             {% csrf_token %}
                             <input type="hidden" name="expected_stage" value="{{ application.stage }}">
-                            <button type="submit" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm transition-colors">Reinstate to {{ application.get_rejected_from_stage_display }}</button>
+                            <button type="submit" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm transition-all duration-150 hover:-translate-y-0.5">Reinstate to {{ application.get_rejected_from_stage_display }}</button>
                         </form>
                     {% endif %}
                 </div>
             {% endif %}
         </section>
 
-        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-            <h2 class="text-base font-semibold text-slate-900 mb-6">Timeline</h2>
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+            <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100 mb-6">Timeline</h2>
 
             {% if events %}
-                <ol class="relative border-l-2 border-slate-200 ml-3 space-y-6">
+                <ol class="relative border-l-2 border-slate-200 dark:border-slate-700 ml-3 space-y-6">
                     {% for event in events %}
                         <li class="ml-6">
-                            <span class="absolute -left-[9px] mt-1.5 w-4 h-4 rounded-full ring-4 ring-white {% if event.event_type == 'created' %}bg-sky-500{% elif event.event_type == 'stage_changed' %}bg-indigo-500{% elif event.event_type == 'rejected' %}bg-rose-500{% elif event.event_type == 'reinstated' %}bg-emerald-500{% elif event.event_type == 'assigned' %}bg-amber-500{% else %}bg-purple-500{% endif %}"></span>
+                            <span class="absolute -left-[9px] mt-1.5 w-4 h-4 rounded-full ring-4 ring-white dark:ring-slate-900 {% if event.event_type == 'created' %}bg-sky-500{% elif event.event_type == 'stage_changed' %}bg-indigo-500{% elif event.event_type == 'rejected' %}bg-rose-500{% elif event.event_type == 'reinstated' %}bg-emerald-500{% elif event.event_type == 'assigned' %}bg-amber-500{% else %}bg-purple-500{% endif %}"></span>
 
                             {% if event.event_type == "feedback_added" %}
-                                <div class="rounded-xl bg-purple-50/60 border border-purple-200 p-4">
+                                <div class="rounded-xl bg-purple-50/60 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/70 p-4">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <span class="text-sm font-semibold text-slate-900">{{ event.get_event_type_display }}</span>
-                                            <span class="text-xs text-slate-500">by {{ event.actor.username }}</span>
+                                            <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ event.get_event_type_display }}</span>
+                                            <span class="text-xs text-slate-500 dark:text-slate-400">by {{ event.actor.username }}</span>
                                         </div>
-                                        <time class="text-xs text-slate-500 tabular-nums">{{ event.created_at|date:"Y-m-d H:i" }}</time>
+                                        <time class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">{{ event.created_at|date:"Y-m-d H:i" }}</time>
                                     </div>
 
                                     {% if event.recommendation %}
-                                        <div class="mt-2.5 text-sm text-slate-800">
+                                        <div class="mt-2.5 text-sm text-slate-800 dark:text-slate-200">
                                             <strong class="font-semibold">Recommendation:</strong>
-                                            <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-purple-100 text-purple-900">{{ event.recommendation }}</span>
+                                            <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-purple-100 dark:bg-purple-900/60 text-purple-900 dark:text-purple-200">{{ event.recommendation }}</span>
                                         </div>
                                     {% endif %}
 
                                     {% if event.body %}
-                                        <p class="mt-2 text-sm text-slate-700 leading-relaxed">{{ event.body|linebreaksbr }}</p>
+                                        <p class="mt-2 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{{ event.body|linebreaksbr }}</p>
                                     {% endif %}
                                 </div>
                             {% else %}
                                 <div>
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <span class="text-sm font-semibold text-slate-900">{{ event.get_event_type_display }}</span>
-                                            <span class="text-xs text-slate-500">by {{ event.actor.username }}</span>
+                                            <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ event.get_event_type_display }}</span>
+                                            <span class="text-xs text-slate-500 dark:text-slate-400">by {{ event.actor.username }}</span>
                                         </div>
-                                        <time class="text-xs text-slate-500 tabular-nums">{{ event.created_at|date:"Y-m-d H:i" }}</time>
+                                        <time class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">{{ event.created_at|date:"Y-m-d H:i" }}</time>
                                     </div>
 
                                     {% if event.from_stage or event.to_stage %}
                                         <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
                                             {% if event.from_stage %}
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full font-semibold {% if event.from_stage == 'applied' %}bg-sky-100 text-sky-800{% elif event.from_stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif event.from_stage == 'interview' %}bg-amber-100 text-amber-800{% elif event.from_stage == 'offer' %}bg-purple-100 text-purple-800{% elif event.from_stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full font-semibold {% if event.from_stage == 'applied' %}bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200{% elif event.from_stage == 'screening' %}bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200{% elif event.from_stage == 'interview' %}bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200{% elif event.from_stage == 'offer' %}bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200{% elif event.from_stage == 'hired' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200{% else %}bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200{% endif %}">
                                                     {{ event.get_from_stage_display }}
                                                 </span>
                                             {% endif %}
@@ -187,7 +187,7 @@
                                                 <span class="text-slate-400">&rarr;</span>
                                             {% endif %}
                                             {% if event.to_stage %}
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full font-semibold {% if event.to_stage == 'applied' %}bg-sky-100 text-sky-800{% elif event.to_stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif event.to_stage == 'interview' %}bg-amber-100 text-amber-800{% elif event.to_stage == 'offer' %}bg-purple-100 text-purple-800{% elif event.to_stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full font-semibold {% if event.to_stage == 'applied' %}bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200{% elif event.to_stage == 'screening' %}bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200{% elif event.to_stage == 'interview' %}bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200{% elif event.to_stage == 'offer' %}bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200{% elif event.to_stage == 'hired' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200{% else %}bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200{% endif %}">
                                                     {{ event.get_to_stage_display }}
                                                 </span>
                                             {% endif %}
@@ -195,13 +195,13 @@
                                     {% endif %}
 
                                     {% if event.recommendation %}
-                                        <div class="mt-2 text-sm text-slate-800">
+                                        <div class="mt-2 text-sm text-slate-800 dark:text-slate-200">
                                             <strong>Recommendation:</strong> {{ event.recommendation }}
                                         </div>
                                     {% endif %}
 
                                     {% if event.body %}
-                                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">{{ event.body|linebreaksbr }}</p>
+                                        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{{ event.body|linebreaksbr }}</p>
                                     {% endif %}
                                 </div>
                             {% endif %}
@@ -209,29 +209,29 @@
                     {% endfor %}
                 </ol>
             {% else %}
-                <p class="text-sm text-slate-500">No events recorded yet.</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400">No events recorded yet.</p>
             {% endif %}
         </section>
     </div>
 
     <aside class="space-y-6">
         {% if prior_apps %}
-            <section class="bg-gradient-to-br from-amber-50/80 to-indigo-50/70 rounded-xl border border-amber-200/80 shadow-sm p-6">
+            <section class="bg-gradient-to-br from-amber-50/80 to-indigo-50/70 dark:from-amber-950/30 dark:to-indigo-950/40 rounded-xl border border-amber-200/80 dark:border-amber-800/60 shadow-sm p-6">
                 <div class="flex items-center justify-between gap-2 mb-4">
-                    <h2 class="text-base font-semibold text-slate-900">Reapplicant History</h2>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">{{ prior_apps|length }}</span>
+                    <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">Reapplicant History</h2>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-700">{{ prior_apps|length }}</span>
                 </div>
                 <ul class="space-y-2.5 text-sm">
                     {% for prior in prior_apps %}
                         <li>
-                            <a href="{% url 'application_detail' prior.pk %}" class="block rounded-lg bg-white/90 border border-indigo-100 hover:border-indigo-300 hover:shadow-xs px-3.5 py-2.5 transition-all">
+                            <a href="{% url 'application_detail' prior.pk %}" class="block rounded-lg bg-white/90 dark:bg-slate-900/90 border border-indigo-100 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-500 hover:shadow-xs px-3.5 py-2.5 transition-all">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="font-medium text-indigo-700 truncate">{{ prior.job_opening.title }}</span>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 {% if prior.stage == 'applied' %}bg-sky-100 text-sky-800{% elif prior.stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif prior.stage == 'interview' %}bg-amber-100 text-amber-800{% elif prior.stage == 'offer' %}bg-purple-100 text-purple-800{% elif prior.stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                    <span class="font-medium text-indigo-700 dark:text-indigo-300 truncate">{{ prior.job_opening.title }}</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 {% if prior.stage == 'applied' %}bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200{% elif prior.stage == 'screening' %}bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200{% elif prior.stage == 'interview' %}bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200{% elif prior.stage == 'offer' %}bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200{% elif prior.stage == 'hired' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200{% else %}bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200{% endif %}">
                                         {{ prior.get_stage_display }}
                                     </span>
                                 </div>
-                                <div class="text-xs text-slate-500 mt-1 tabular-nums">Applied {{ prior.created_at|date:"Y-m-d" }}</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">Applied {{ prior.created_at|date:"Y-m-d" }}</div>
                             </a>
                         </li>
                     {% endfor %}
@@ -239,43 +239,43 @@
             </section>
         {% endif %}
 
-        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-            <h2 class="text-base font-semibold text-slate-900 mb-4">Interview Panel</h2>
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+            <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4">Interview Panel</h2>
 
             {% if assignments %}
-                <ul class="divide-y divide-slate-100 text-sm">
+                <ul class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
                     {% for assignment in assignments %}
                         <li class="py-2.5 first:pt-0 last:pb-0">
-                            <div class="font-medium text-slate-900">{{ assignment.interviewer.username }}</div>
+                            <div class="font-medium text-slate-900 dark:text-slate-100">{{ assignment.interviewer.username }}</div>
                             {% if assignment.scheduled_at %}
-                                <div class="text-xs text-slate-500 mt-0.5 tabular-nums">Scheduled {{ assignment.scheduled_at|date:"Y-m-d H:i" }}</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">Scheduled {{ assignment.scheduled_at|date:"Y-m-d H:i" }}</div>
                             {% endif %}
                         </li>
                     {% endfor %}
                 </ul>
             {% else %}
-                <p class="text-sm text-slate-500">No interviewers assigned yet.</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400">No interviewers assigned yet.</p>
             {% endif %}
 
             {% if not application.job_opening.archived_at and user.role == "recruiter" %}
-                <div class="mt-6 pt-5 border-t border-slate-100">
-                    <h3 class="text-sm font-semibold text-slate-900 mb-3">Assign interviewer</h3>
+                <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">Assign interviewer</h3>
                     <form method="post" action="{% url 'application_assign' application.pk %}" class="styled-form">
                         {% csrf_token %}
                         {{ assign_form.as_p }}
-                        <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-colors">Assign interviewer</button>
+                        <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-all duration-150 hover:-translate-y-0.5">Assign interviewer</button>
                     </form>
                 </div>
             {% endif %}
         </section>
 
         {% if not application.job_opening.archived_at and user.role == "interviewer" %}
-            <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-                <h2 class="text-base font-semibold text-slate-900 mb-4">Add feedback</h2>
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+                <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4">Add feedback</h2>
                 <form method="post" action="{% url 'application_feedback' application.pk %}" class="styled-form">
                     {% csrf_token %}
                     {{ feedback_form.as_p }}
-                    <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-colors">Submit feedback</button>
+                    <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-all duration-150 hover:-translate-y-0.5">Submit feedback</button>
                 </form>
             </section>
         {% endif %}

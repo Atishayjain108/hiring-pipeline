@@ -2,11 +2,11 @@
 
 {% block title %}Log in - Hiring Pipeline{% endblock %}
 
-{% block body_class %}bg-slate-100{% endblock %}
+{% block body_class %}bg-slate-100 dark:bg-slate-950{% endblock %}
 
 {% block content %}
 <div class="max-w-md mx-auto mt-8 sm:mt-14">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg overflow-hidden">
         <div class="bg-slate-950 px-6 py-6 border-b border-slate-800">
             <h1 class="text-xl font-bold text-white tracking-tight">Log in</h1>
             <p class="text-sm text-slate-400 mt-1">Sign in to access the Hiring Pipeline workspace.</p>
@@ -16,13 +16,13 @@
             {% csrf_token %}
 
             {% if form.non_field_errors %}
-                <div class="rounded-lg bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm text-rose-800">
+                <div class="rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 px-3.5 py-2.5 text-sm text-rose-800 dark:text-rose-200">
                     {{ form.non_field_errors }}
                 </div>
             {% endif %}
 
             <div>
-                <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+                <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Email</label>
                 <input
                     type="text"
                     name="{{ form.username.html_name }}"
@@ -31,27 +31,27 @@
                     autocomplete="username"
                     required
                     autofocus
-                    class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20"
+                    class="block w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20"
                 >
                 {{ form.username.errors }}
             </div>
 
             <div>
-                <label for="{{ form.password.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+                <label for="{{ form.password.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
                 <input
                     type="password"
                     name="{{ form.password.html_name }}"
                     id="{{ form.password.id_for_label }}"
                     autocomplete="current-password"
                     required
-                    class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20"
+                    class="block w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20"
                 >
                 {{ form.password.errors }}
             </div>
 
             <input type="hidden" name="next" value="{{ next }}">
 
-            <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/30 shadow-sm transition-colors">
+            <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/30 shadow-sm transition-all duration-150 hover:-translate-y-0.5">
                 Log in
             </button>
         </form>

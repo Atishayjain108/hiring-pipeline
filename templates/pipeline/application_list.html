@@ -4,20 +4,20 @@
 
 {% block content %}
 <div class="mb-6">
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Applications</h1>
-    <p class="text-sm text-slate-500 mt-1">Search, filter, and bulk-update candidates across openings.</p>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Applications</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Search, filter, and bulk-update candidates across openings.</p>
 </div>
 
-<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 mb-6">
+<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 mb-6">
     <form id="filter-form" method="get" action="{% url 'application_list' %}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
         <label class="block text-sm">
-            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Search</span>
-            <input type="text" name="q" value="{{ q }}" placeholder="Name or email" hx-get="{% url 'application_list' %}" hx-trigger="keyup changed delay:300ms, search" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Search</span>
+            <input type="text" name="q" value="{{ q }}" placeholder="Name or email" hx-get="{% url 'application_list' %}" hx-trigger="keyup changed delay:300ms, search" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
         </label>
 
         <label class="block text-sm">
-            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Opening</span>
-            <select name="opening" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Opening</span>
+            <select name="opening" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
                 <option value="">All openings</option>
                 {% for opening in openings %}
                     <option value="{{ opening.pk }}"{% if opening.pk|stringformat:"s" == selected_opening %} selected{% endif %}>
@@ -28,8 +28,8 @@
         </label>
 
         <label class="block text-sm">
-            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Stage</span>
-            <select name="stage" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Stage</span>
+            <select name="stage" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
                 <option value="">All stages</option>
                 {% for value, label in stage_choices %}
                     <option value="{{ value }}"{% if value == selected_stage %} selected{% endif %}>{{ label }}</option>
@@ -38,8 +38,8 @@
         </label>
 
         <label class="block text-sm">
-            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Source</span>
-            <select name="source" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Source</span>
+            <select name="source" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
                 <option value="">All sources</option>
                 {% for value, label in source_choices %}
                     <option value="{{ value }}"{% if value == selected_source %} selected{% endif %}>{{ label }}</option>
@@ -48,8 +48,8 @@
         </label>
 
         <label class="block text-sm">
-            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Sort</span>
-            <select name="sort" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Sort</span>
+            <select name="sort" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
                 <option value="applied"{% if current_sort == "applied" %} selected{% endif %}>Applied</option>
                 <option value="stage"{% if current_sort == "stage" %} selected{% endif %}>Stage</option>
                 <option value="updated"{% if current_sort == "updated" %} selected{% endif %}>Updated</option>
@@ -57,21 +57,21 @@
         </label>
 
         <label class="block text-sm">
-            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Direction</span>
-            <select name="direction" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Direction</span>
+            <select name="direction" hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="block w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-3 focus:ring-indigo-500/20">
                 <option value="desc"{% if current_direction == "desc" %} selected{% endif %}>Descending</option>
                 <option value="asc"{% if current_direction == "asc" %} selected{% endif %}>Ascending</option>
             </select>
         </label>
 
-        <label class="flex items-center gap-2 py-2 text-sm font-medium text-slate-700 cursor-pointer">
-            <input type="checkbox" name="include_archived" value="1"{% if include_archived %} checked{% endif %} hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+        <label class="flex items-center gap-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" name="include_archived" value="1"{% if include_archived %} checked{% endif %} hx-get="{% url 'application_list' %}" hx-trigger="change" hx-target="#application-results" hx-push-url="true" hx-include="#filter-form" class="h-4 w-4 rounded border-slate-300 dark:border-slate-600 dark:bg-slate-800 text-indigo-600 focus:ring-indigo-500">
             <span>Include archived</span>
         </label>
 
         <div class="flex items-center gap-2.5">
-            <button type="submit" class="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-colors">Apply</button>
-            <a href="{% url 'application_list' %}" class="inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors">Reset</a>
+            <button type="submit" class="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-all duration-150 hover:-translate-y-0.5">Apply</button>
+            <a href="{% url 'application_list' %}" class="inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Reset</a>
         </div>
     </form>
 </div>

@@ -5,77 +5,77 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Bulk Action Results</h1>
-        <p class="text-sm text-slate-500 mt-1">Summary of per-application outcomes.</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Bulk Action Results</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Summary of per-application outcomes.</p>
     </div>
-    <a href="{% url 'application_list' %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 shadow-xs transition-colors shrink-0">Back to applications</a>
+    <a href="{% url 'application_list' %}" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs transition-colors shrink-0">Back to applications</a>
 </div>
 
 <div class="flex flex-wrap items-center gap-3 mb-6">
-    <div class="inline-flex items-center px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900">
+    <div class="inline-flex items-center px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-sm text-emerald-900 dark:text-emerald-200">
         <strong>Succeeded:</strong> {{ succeeded_count }}
     </div>
-    <div class="inline-flex items-center px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-900">
+    <div class="inline-flex items-center px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-sm text-rose-900 dark:text-rose-200">
         <strong>Refused:</strong> {{ refused_count }}
     </div>
 </div>
 
-<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
     {% if results %}
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200">
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Candidate</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Outcome</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">From</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">To</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Message</th>
+                    <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Candidate</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Outcome</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">From</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">To</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Message</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-sm">
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
                     {% for result in results %}
-                        <tr class="hover:bg-slate-50/80 transition-colors">
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                             <td class="px-6 py-4 font-medium">
                                 {% if result.code != "not_found" %}
-                                    <a href="{% url 'application_detail' result.application_id %}" class="text-indigo-600 hover:text-indigo-800 hover:underline">{{ result.candidate_name }}</a>
+                                    <a href="{% url 'application_detail' result.application_id %}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:underline">{{ result.candidate_name }}</a>
                                 {% else %}
-                                    <span class="text-slate-700">Application #{{ result.application_id }}</span>
+                                    <span class="text-slate-700 dark:text-slate-300">Application #{{ result.application_id }}</span>
                                 {% endif %}
                             </td>
                             <td class="px-6 py-4">
                                 {% if result.ok %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Succeeded</span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">Succeeded</span>
                                 {% else %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Refused</span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200">Refused</span>
                                 {% endif %}
                             </td>
                             <td class="px-6 py-4">
                                 {% if result.from_stage %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if result.from_stage == 'applied' %}bg-sky-100 text-sky-800{% elif result.from_stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif result.from_stage == 'interview' %}bg-amber-100 text-amber-800{% elif result.from_stage == 'offer' %}bg-purple-100 text-purple-800{% elif result.from_stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if result.from_stage == 'applied' %}bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200{% elif result.from_stage == 'screening' %}bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200{% elif result.from_stage == 'interview' %}bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200{% elif result.from_stage == 'offer' %}bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200{% elif result.from_stage == 'hired' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200{% else %}bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200{% endif %}">
                                         {{ result.from_stage }}
                                     </span>
                                 {% else %}
-                                    <span class="text-slate-400">-</span>
+                                    <span class="text-slate-400 dark:text-slate-500">-</span>
                                 {% endif %}
                             </td>
                             <td class="px-6 py-4">
                                 {% if result.to_stage %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if result.to_stage == 'applied' %}bg-sky-100 text-sky-800{% elif result.to_stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif result.to_stage == 'interview' %}bg-amber-100 text-amber-800{% elif result.to_stage == 'offer' %}bg-purple-100 text-purple-800{% elif result.to_stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if result.to_stage == 'applied' %}bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200{% elif result.to_stage == 'screening' %}bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200{% elif result.to_stage == 'interview' %}bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200{% elif result.to_stage == 'offer' %}bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200{% elif result.to_stage == 'hired' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200{% else %}bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200{% endif %}">
                                         {{ result.to_stage }}
                                     </span>
                                 {% else %}
-                                    <span class="text-slate-400">-</span>
+                                    <span class="text-slate-400 dark:text-slate-500">-</span>
                                 {% endif %}
                             </td>
-                            <td class="px-6 py-4 text-slate-600">{{ result.message }}</td>
+                            <td class="px-6 py-4 text-slate-600 dark:text-slate-400">{{ result.message }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
     {% else %}
-        <div class="px-6 py-10 text-center text-sm text-slate-500">
+        <div class="px-6 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
             No applications were selected.
         </div>
     {% endif %}

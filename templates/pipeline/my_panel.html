@@ -4,35 +4,35 @@
 
 {% block content %}
 <div class="mb-6">
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900">My Panel</h1>
-    <p class="text-sm text-slate-500 mt-1">Candidates assigned to you for interview and feedback.</p>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">My Panel</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Candidates assigned to you for interview and feedback.</p>
 </div>
 
-<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
     {% if applications %}
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200">
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Candidate</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Opening</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Stage</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Scheduled</th>
+                    <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Candidate</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Opening</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Stage</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Scheduled</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-sm">
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
                     {% for application in applications %}
-                        <tr class="hover:bg-slate-50/80 transition-colors">
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                             <td class="px-6 py-4 font-medium">
-                                <a href="{% url 'application_detail' application.pk %}" class="text-indigo-600 hover:text-indigo-800 hover:underline">{{ application.candidate_name }}</a>
+                                <a href="{% url 'application_detail' application.pk %}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:underline">{{ application.candidate_name }}</a>
                             </td>
-                            <td class="px-6 py-4 text-slate-700">{{ application.job_opening.title }}</td>
+                            <td class="px-6 py-4 text-slate-700 dark:text-slate-300">{{ application.job_opening.title }}</td>
                             <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if application.stage == 'applied' %}bg-sky-100 text-sky-800{% elif application.stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif application.stage == 'interview' %}bg-amber-100 text-amber-800{% elif application.stage == 'offer' %}bg-purple-100 text-purple-800{% elif application.stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if application.stage == 'applied' %}bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200{% elif application.stage == 'screening' %}bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200{% elif application.stage == 'interview' %}bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200{% elif application.stage == 'offer' %}bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200{% elif application.stage == 'hired' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200{% else %}bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200{% endif %}">
                                     {{ application.get_stage_display }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-slate-600 tabular-nums">
+                            <td class="px-6 py-4 text-slate-600 dark:text-slate-400 tabular-nums">
                                 {% if application.scheduled_at %}
                                     {{ application.scheduled_at|date:"Y-m-d H:i" }}
                                 {% else %}
@@ -45,7 +45,7 @@
             </table>
         </div>
     {% else %}
-        <div class="px-6 py-10 text-center text-sm text-slate-500">
+        <div class="px-6 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
             You have no assigned applications yet.
         </div>
     {% endif %}

@@ -5,11 +5,11 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
     <div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-        <p class="text-sm text-slate-500 mt-1">Live overview of active openings, pipeline stages, and weekly candidate inflow.</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Dashboard</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Live overview of active openings, pipeline stages, and weekly candidate inflow.</p>
     </div>
-    <a href="{% url 'export_csv' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:text-slate-900 shadow-xs transition-colors shrink-0">
-        <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <a href="{% url 'export_csv' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white shadow-xs transition-colors shrink-0">
+        <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
@@ -19,29 +19,29 @@
 </div>
 
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-    <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-indigo-600 shadow-sm hover:shadow-md transition-shadow p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Open Positions</div>
-        <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2 tabular-nums">{{ numbers.open_positions }}</div>
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-indigo-600 shadow-sm hover:shadow-md transition-all duration-150 hover:-translate-y-0.5 p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Open Positions</div>
+        <div class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mt-2 tabular-nums">{{ numbers.open_positions }}</div>
     </div>
-    <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-sky-500 shadow-sm hover:shadow-md transition-shadow p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Applications</div>
-        <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2 tabular-nums">{{ numbers.active_applications }}</div>
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-sky-500 shadow-sm hover:shadow-md transition-all duration-150 hover:-translate-y-0.5 p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Active Applications</div>
+        <div class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mt-2 tabular-nums">{{ numbers.active_applications }}</div>
     </div>
-    <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-amber-500 shadow-sm hover:shadow-md transition-shadow p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Interviews This Week</div>
-        <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2 tabular-nums">{{ numbers.interviews_this_week }}</div>
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-amber-500 shadow-sm hover:shadow-md transition-all duration-150 hover:-translate-y-0.5 p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Interviews This Week</div>
+        <div class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mt-2 tabular-nums">{{ numbers.interviews_this_week }}</div>
     </div>
-    <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-emerald-500 shadow-sm hover:shadow-md transition-shadow p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Hires This Month</div>
-        <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2 tabular-nums">{{ numbers.hires_this_month }}</div>
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-500 shadow-sm hover:shadow-md transition-all duration-150 hover:-translate-y-0.5 p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hires This Month</div>
+        <div class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mt-2 tabular-nums">{{ numbers.hires_this_month }}</div>
     </div>
 </div>
 
-<section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 mb-8">
+<section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-8">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
-            <h2 class="text-base font-semibold text-slate-900">Applications Created per Week (Last 13 Weeks)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Weekly intake trend across all openings</p>
+            <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">Applications Created per Week (Last 13 Weeks)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Weekly intake trend across all openings</p>
         </div>
     </div>
 
@@ -52,15 +52,15 @@
     {# views.py passes weekly_bars (derived from selectors.weekly_counts) to dashboard.html. #}
     {{ weekly_bars|json_script:"weekly-counts-data" }}
 
-    <details class="mt-4 border-t border-slate-100 pt-3">
-        <summary class="text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer select-none">
+    <details class="mt-4 border-t border-slate-100 dark:border-slate-800 pt-3">
+        <summary class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer select-none">
             Accessible weekly breakdown (13 weeks)
         </summary>
         <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
             {% for bar in weekly_bars %}
-                <div class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs">
-                    <div class="text-slate-500">{{ bar.week_start|date:"Y-m-d" }}</div>
-                    <div class="font-semibold text-slate-900 mt-0.5">{{ bar.count }}</div>
+                <div class="rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs">
+                    <div class="text-slate-500 dark:text-slate-400">{{ bar.week_start|date:"Y-m-d" }}</div>
+                    <div class="font-semibold text-slate-900 dark:text-slate-100 mt-0.5">{{ bar.count }}</div>
                 </div>
             {% endfor %}
         </div>
@@ -68,59 +68,59 @@
 </section>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-200">
-            <h2 class="text-base font-semibold text-slate-900">By Opening</h2>
+    <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+            <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">By Opening</h2>
         </div>
         {% if numbers.by_opening %}
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-slate-50 border-b border-slate-200">
-                            <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Opening</th>
-                            <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 text-right">Active Applications</th>
+                        <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
+                            <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Opening</th>
+                            <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-right">Active Applications</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 text-sm">
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
                         {% for row in numbers.by_opening %}
-                            <tr class="hover:bg-slate-50/80 transition-colors">
+                            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                                 <td class="px-6 py-3.5 font-medium">
-                                    <a href="{% url 'opening_detail' row.id %}" class="text-indigo-600 hover:text-indigo-800 hover:underline">{{ row.title }}</a>
+                                    <a href="{% url 'opening_detail' row.id %}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:underline">{{ row.title }}</a>
                                 </td>
-                                <td class="px-6 py-3.5 text-right font-semibold text-slate-700 tabular-nums">{{ row.count }}</td>
+                                <td class="px-6 py-3.5 text-right font-semibold text-slate-700 dark:text-slate-200 tabular-nums">{{ row.count }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
         {% else %}
-            <div class="px-6 py-8 text-sm text-slate-500">No active openings yet.</div>
+            <div class="px-6 py-8 text-sm text-slate-500 dark:text-slate-400">No active openings yet.</div>
         {% endif %}
     </section>
 
-    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-200">
-            <h2 class="text-base font-semibold text-slate-900">By Stage</h2>
+    <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+            <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">By Stage</h2>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200">
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Stage</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 w-1/2">Distribution</th>
-                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 text-right">Count</th>
+                    <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Stage</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 w-1/2">Distribution</th>
+                        <th class="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-right">Count</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-sm">
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
                     {% for row in stage_rows %}
-                        <tr class="hover:bg-slate-50/80 transition-colors">
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                             <td class="px-6 py-3.5">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if row.stage == 'applied' %}bg-sky-100 text-sky-800{% elif row.stage == 'screening' %}bg-indigo-100 text-indigo-800{% elif row.stage == 'interview' %}bg-amber-100 text-amber-800{% elif row.stage == 'offer' %}bg-purple-100 text-purple-800{% elif row.stage == 'hired' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {% if row.stage == 'applied' %}bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200{% elif row.stage == 'screening' %}bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200{% elif row.stage == 'interview' %}bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200{% elif row.stage == 'offer' %}bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200{% elif row.stage == 'hired' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200{% else %}bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200{% endif %}">
                                     {{ row.label }}
                                 </span>
                             </td>
                             <td class="px-6 py-3.5">
-                                <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                                <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                                     <div
                                         data-stage-bar
                                         data-stage-count="{{ row.count }}"
@@ -129,7 +129,7 @@
                                     ></div>
                                 </div>
                             </td>
-                            <td class="px-6 py-3.5 text-right font-semibold text-slate-700 tabular-nums">{{ row.count }}</td>
+                            <td class="px-6 py-3.5 text-right font-semibold text-slate-700 dark:text-slate-200 tabular-nums">{{ row.count }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -181,22 +181,23 @@
         gradient.addColorStop(0, "rgba(79, 70, 229, 0.28)");
         gradient.addColorStop(1, "rgba(79, 70, 229, 0.0)");
 
-        new Chart(ctx, {
+        var isDark = document.documentElement.classList.contains("dark");
+        var chart = new Chart(ctx, {
             type: "line",
             data: {
                 labels: labels,
                 datasets: [{
                     label: "Applications",
                     data: counts,
-                    borderColor: "#4f46e5",
+                    borderColor: "#6366f1",
                     backgroundColor: gradient,
                     borderWidth: 2.5,
                     fill: true,
                     tension: 0.35,
                     pointRadius: 3.5,
                     pointHoverRadius: 6,
-                    pointBackgroundColor: "#4f46e5",
-                    pointBorderColor: "#ffffff",
+                    pointBackgroundColor: "#6366f1",
+                    pointBorderColor: isDark ? "#0f172a" : "#ffffff",
                     pointBorderWidth: 2
                 }]
             },
@@ -226,7 +227,7 @@
                             display: false
                         },
                         ticks: {
-                            color: "#64748b",
+                            color: isDark ? "#94a3b8" : "#64748b",
                             font: {
                                 size: 11
                             }
@@ -236,17 +237,25 @@
                         beginAtZero: true,
                         ticks: {
                             precision: 0,
-                            color: "#64748b",
+                            color: isDark ? "#94a3b8" : "#64748b",
                             font: {
                                 size: 11
                             }
                         },
                         grid: {
-                            color: "#f1f5f9"
+                            color: isDark ? "#1e293b" : "#f1f5f9"
                         }
                     }
                 }
             }
+        });
+        document.addEventListener("theme:changed", function (e) {
+            var dark = !!(e.detail && e.detail.dark);
+            chart.data.datasets[0].pointBorderColor = dark ? "#0f172a" : "#ffffff";
+            chart.options.scales.x.ticks.color = dark ? "#94a3b8" : "#64748b";
+            chart.options.scales.y.ticks.color = dark ? "#94a3b8" : "#64748b";
+            chart.options.scales.y.grid.color = dark ? "#1e293b" : "#f1f5f9";
+            chart.update();
         });
     })();
 </script>
