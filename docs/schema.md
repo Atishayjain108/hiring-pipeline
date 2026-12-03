@@ -1,49 +1,58 @@
 # Schema
-CONTRACT: names below are fixed. Do not rename.
 
-All timestamps are set explicitly from a `now` value passed into functions
-(default timezone.now()). No auto_now and no auto_now_add anywhere, so seed data
-can be back-dated and tests can control time.
+## Table-by-table breakdown
 
-accounts.User (extends AbstractUser)
-  role: 'recruiter' | 'interviewer' (default 'interviewer')
-  username holds the lower-cased email; the login form labels it Email
+```mermaid
+erDiagram
+    User ||--o{ JobOpening : creates
+    JobOpening ||--o{ Application : receives
+    Application ||--o{ InterviewAssignment : has
+    User ||--o{ InterviewAssignment : "assigned as interviewer"
+    Application ||--o{ ApplicationEvent : logs
+    User ||--o{ ApplicationEvent : triggers
+    Application ||--o{ AlertDismissal : suppresses
+```
 
-pipeline.JobOpening
-  title, department, description, status ('open' | 'closed'), archived_at (null),
-  created_by (User), created_at, updated_at
+- **`accounts_user` (`accounts.User`, extends `AbstractUser`):**
+  - `id` (bigint PK), `username` (varchar, stores lower-cased email), `email` (varchar), `password` (hashed), `role` (varchar: `recruiter` | `interviewer`, default `interviewer`), plus standard Django auth fields.
+- **`pipeline_jobopening` (`pipeline.JobOpening`):**
+  - `id` (bigint PK), `title` (varchar), `department` (varchar), `description` (text), `status` (varchar: `open` | `closed`), `archived_at` (timestamptz, nullable), `created_by_id` (FK -> `accounts_user`, `PROTECT`), `created_at` (timestamptz), `updated_at` (timestamptz).
+- **`pipeline_application` (`pipeline.Application`):**
+  - `id` (bigint PK), `job_opening_id` (FK -> `pipeline_jobopening`, `PROTECT`), `candidate_name` (varchar), `email` (varchar, normalised lowercase in `save()`), `source` (varchar: `linkedin` | `referral` | `careers_page` | `agency` | `other`), `notes` (text), `stage` (varchar: `applied` | `screening` | `interview` | `offer` | `hired` | `rejected`), `rejected_from_stage` (varchar, nullable), `stage_entered_at` (timestamptz), `created_by_id` (FK -> `accounts_user`, `PROTECT`), `created_at` (timestamptz), `updated_at` (timestamptz).
+- **`pipeline_interviewassignment` (`pipeline.InterviewAssignment`):**
+  - `id` (bigint PK), `application_id` (FK -> `pipeline_application`, `PROTECT`), `interviewer_id` (FK -> `accounts_user`, `PROTECT`), `assigned_by_id` (FK -> `accounts_user`, `PROTECT`), `assigned_at` (timestamptz), `scheduled_at` (timestamptz, nullable).
+- **`pipeline_applicationevent` (`pipeline.ApplicationEvent`):**
+  - `id` (bigint PK), `application_id` (FK -> `pipeline_application`, `PROTECT`), `event_type` (varchar: `created` | `stage_changed` | `rejected` | `reinstated` | `assigned` | `feedback_added`), `actor_id` (FK -> `accounts_user`, `PROTECT`), `from_stage` (varchar, nullable), `to_stage` (varchar, nullable), `body` (text), `recommendation` (varchar), `created_at` (timestamptz).
+- **`pipeline_alertdismissal` (`pipeline.AlertDismissal`):**
+  - `id` (bigint PK), `application_id` (FK -> `pipeline_application`, `PROTECT`), `stage_entered_at` (timestamptz), `dismissed_by_id` (FK -> `accounts_user`, `PROTECT`), `dismissed_at` (timestamptz).
 
-pipeline.Application
-  job_opening (FK, related_name='applications', on_delete=PROTECT)
-  candidate_name, email (stored lower-case), source
-  ('linkedin' | 'referral' | 'careers_page' | 'agency' | 'other'), notes
-  stage: 'applied' | 'screening' | 'interview' | 'offer' | 'hired' | 'rejected'
-  rejected_from_stage (null), stage_entered_at
-  created_by (User), created_at, updated_at
-  DB constraints: stage and rejected_from_stage consistency; one non-rejected
-  application per (job_opening, lower(email))
+*(No model uses `auto_now` or `auto_now_add`; timestamps are passed explicitly via `now` so tests and `seed_demo` can control time.)*
 
-pipeline.InterviewAssignment
-  application (FK, related_name='assignments'), interviewer (FK User, related_name='assignments'),
-  assigned_by (FK User, related_name='+'), assigned_at, scheduled_at (null)
-  unique (application, interviewer); trigger: interviewer must have role interviewer
+## Relationships
 
-pipeline.ApplicationEvent (append-only, enforced by triggers)
-  application (FK, related_name='events'), event_type, actor (FK User, related_name='+'),
-  from_stage (null), to_stage (null), body, recommendation, created_at
-  event_type: created | stage_changed | rejected | reinstated | assigned | feedback_added
+- **One-to-many:** `JobOpening` -> `Application`; `Application` -> `ApplicationEvent`; `Application` -> `AlertDismissal`; `User` -> `JobOpening` / `Application` / `ApplicationEvent`.
+- **Many-to-many:** `Application` <-> `User` (interviewers) via `InterviewAssignment`.
 
-pipeline.AlertDismissal
-  application (FK, related_name='dismissals'), stage_entered_at,
-  dismissed_by (FK User, related_name='+'), dismissed_at
-  unique (application, stage_entered_at)
+## Database vs. application enforcement (and where I drew the line)
 
-All foreign keys use on_delete=PROTECT. Nothing is ever deleted.
+My rule was: **invariants about what data can exist belong in PostgreSQL; rules about who can act and in what sequence belong in Python.**
 
-Answer each of these, in your own words.
+- **Enforced by PostgreSQL:**
+  - `on_delete=PROTECT` on every foreign key (no accidental cascade deletes).
+  - `CheckConstraint` (`rejected_from_stage_matches_stage`): `stage = 'rejected'` iff `rejected_from_stage IS NOT NULL`.
+  - Conditional `UniqueConstraint` (`one_active_application_per_email_per_opening`): unique `(Lower('email'), 'job_opening')` where `stage != 'rejected'`, preventing duplicate active applications while allowing reapplication after rejection.
+  - Unique constraints on `(application, interviewer)` and `(application, stage_entered_at)`.
+  - PL/pgSQL triggers in `0002_events_append_only.py`: `BEFORE UPDATE OR DELETE` and `BEFORE TRUNCATE` on `pipeline_applicationevent` raise an exception; `BEFORE INSERT OR UPDATE` on `pipeline_interviewassignment` rejects any user whose `role != 'interviewer'`.
+- **Enforced by application code:**
+  - Stage progression order (`rules.decide()`), role permissions (`@require_role`), row visibility (`visible_applications`), archived read-only checks, and the strict `> 10 days` stall threshold.
 
-- Table by table: what columns and types does each one have?
-- Which relationships are one-to-many, and which are many-to-many?
-- Which constraints are enforced by the database, and which by application code — and why did you draw the line there?
-- What did you deliberately denormalise?
-- What would break first if this had 100x the data?
+## What I deliberately denormalised
+
+`Application.stage`, `rejected_from_stage`, and `stage_entered_at` are projections of the `ApplicationEvent` log. Storing them directly on `Application` keeps list filtering, pipeline-order sorting, dashboard counts, and stalled-alert queries fast without replaying events on every request. To prevent drift, `services.transition()` is the only code allowed to update those fields, and it writes both the `Application` row and the `ApplicationEvent` row inside the same `transaction.atomic()` block while holding a `select_for_update()` lock.
+
+## What would break first at 100x the data?
+
+1. **Offset pagination and `COUNT(*)`** on `/applications/` will degrade on deep pages -> switch to keyset pagination.
+2. **`icontains` search** on `candidate_name` and `email` does a sequential scan -> add PostgreSQL `pg_trgm` GIN indexes.
+3. **Navbar alert badge query** runs on every recruiter page load -> cache per recruiter or maintain a lightweight counter.
+4. **`pipeline_applicationevent` table growth** -> partition the table by month on `created_at`.

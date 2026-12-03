@@ -1,36 +1,44 @@
 # Decisions
 
-Log the decisions that actually shaped this codebase — the ones where a real alternative existed and
-you picked one. At least five entries. For each: what you chose, what you rejected, and why. At least
-one entry must be a decision you later reversed — say what changed your mind. It can be any entry
-below, not necessarily the last one; add a **Later reversed:** line to whichever one it is.
+## Decision 1 — Django 5.2 over FastAPI
 
-## Decision 1
+- **Chose:** Django 5.2 with server-rendered templates.
+- **Rejected:** FastAPI + SQLAlchemy + custom sessions/CSRF.
+- **Why:** Built-in sessions, password hashing, CSRF middleware, migrations, and admin saved setup time so effort went into database triggers, state-machine correctness, and tests. The trade-off is that Django's ORM lacks composite foreign keys, so interviewer-only panel enforcement uses a PostgreSQL trigger instead.
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+## Decision 2 — Separate `status` and `archived_at` on `JobOpening`
 
-## Decision 2
+- **Chose:** Independent `status` (`open` | `closed`) and nullable `archived_at`.
+- **Rejected:** A single status enum with an `archived` value.
+- **Why:** Restoring an archived opening preserves whether it was originally `open` or `closed`, and archived openings stay hidden and read-only without deleting any applications.
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+## Decision 3 — Database triggers for timeline immutability
 
-## Decision 3
+- **Chose:** PostgreSQL `BEFORE UPDATE OR DELETE` and `BEFORE TRUNCATE` triggers in `0002_events_append_only.py`.
+- **Rejected:** Application-only discipline (simply omitting edit/delete views).
+- **Why:** Even a bug in Python code or an admin action cannot alter history. Proven by raw SQL `UPDATE`/`DELETE` tests in `test_flows.py` and manual `TRUNCATE` testing in `psql`. The honest limit is that a database superuser/table owner can still drop the trigger.
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+## Decision 4 — `404` instead of `403` for unassigned applications
 
-## Decision 4
+- **Chose:** `get_object_or_404(visible_applications(request.user), pk=pk)`.
+- **Rejected:** Returning `403 Forbidden`.
+- **Why:** Returning `404` avoids leaking whether an application ID exists for an opening the interviewer is not assigned to.
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+## Decision 5 — Derived stall alerts keyed to `stage_entered_at`
 
-## Decision 5
+- **Chose:** On-demand queryset using `Exists`/`OuterRef` matching `(application, stage_entered_at)`.
+- **Rejected:** A stored `alerts` table maintained by a cron job.
+- **Why:** When an application advances, `stage_entered_at` changes, so old dismissals automatically stop matching and the alert reappears if the candidate stalls again—zero drift and no background worker.
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+## Decision 6 — Per-item transactions in bulk actions
+
+- **Chose:** Each item in `bulk_apply()` runs `transition()` in its own `transaction.atomic()` block.
+- **Rejected:** Wrapping the entire bulk batch in one outer transaction.
+- **Why:** The brief requires partial success with per-candidate reporting; per-item commits guarantee the report always matches what is actually committed in PostgreSQL.
+
+## Decision 7 — Plain HTML templates without JS/HTMX
+
+- **Chose:** Initially chose plain, unstyled Django templates with HTML `<div>` bars on the dashboard and zero HTMX or charting libraries.
+- **Rejected:** Tailwind CSS, HTMX, and Chart.js during the initial core build.
+- **Why:** To guarantee all 10 core goals, database triggers, tests, and Render deployment finished on time without fighting frontend build tools.
+- **Later reversed:** After all 10 goals, 25 tests, and the live Render deployment passed ahead of schedule, I reversed this in commits `e9572bf` and the HTMX/dark-mode commits—adding Tailwind CSS (CDN), Chart.js, HTMX live search and instant alert dismissal, a visual stage stepper, and a dark/light toggle while keeping full-page HTML fallbacks so all server-side rules and tests remain untouched.
